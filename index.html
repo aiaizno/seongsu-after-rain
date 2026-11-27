@@ -39,6 +39,14 @@ html,body{margin:0;height:100%;background:#0a0c18;color:var(--ink);font:15px/1.4
 #rvBar button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#1d1f33;color:var(--ink);font:700 14px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
 #rvBar button.pri{background:#3ddc84;color:#06140c;border-color:transparent}
 #rvMsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:none;padding:12px 16px;font-weight:700;text-align:center;max-width:calc(100% - 40px)}
+body.rvmode #quest,body.rvmode #mini,body.rvmode #guide,body.rvmode #toast{z-index:7}
+body.rvmode #prompt,body.rvmode #stick{display:none!important}
+#rvBar small{color:var(--dim);font-size:13px;white-space:nowrap}
+@media (max-width:700px){#rvBar small{display:none}}
+.rvq{display:grid;gap:2px;padding:8px 14px;border-radius:14px;border:2px solid var(--c);background:rgba(10,10,20,.86);color:#fff4e6;font:700 13px Figtree,sans-serif;text-align:center;cursor:pointer;box-shadow:0 0 18px -2px var(--c);white-space:nowrap}
+.rvq b{font:22px/1.1 "Black Han Sans",sans-serif;color:var(--c)}
+.rvp{padding:3px 8px;border-radius:8px;background:rgba(10,10,20,.72);color:#fff4e6;font:600 12px Figtree,"Black Han Sans",sans-serif;white-space:nowrap;pointer-events:none}
+#gArrow{display:inline-block;color:var(--c);font-size:18px;line-height:1;transition:transform .15s}
 #fade{position:fixed;inset:0;z-index:4;background:#05060e;opacity:0;pointer-events:none;transition:opacity .35s}
 #map .card{width:min(980px,100%);height:min(780px,calc(100% - 20px));display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:16px;--c:#3ddc84}
 #map h3{font-size:28px;color:var(--ink);text-shadow:none;margin:0}
@@ -66,7 +74,7 @@ html,body{margin:0;height:100%;background:#0a0c18;color:var(--ink);font:15px/1.4
 #prompt{left:50%;bottom:22%;transform:translateX(-50%);display:none;padding:0 18px;min-height:46px;border-radius:23px;border:1.5px solid var(--c);background:rgba(10,10,20,.88);color:var(--ink);font:700 15px Figtree,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 0 22px -4px var(--c)}
 #prompt kbd{font:inherit;opacity:.6;margin-left:6px}
 button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.veil{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:16px;background:rgba(5,6,14,.55)}
+.veil{position:fixed;inset:0;z-index:8;display:none;place-items:center;padding:16px;background:rgba(5,6,14,.55)}
 .veil.on{display:grid}
 .card{width:min(460px,100%);max-height:calc(100% - 20px);overflow:auto;padding:22px;border-radius:16px;background:#121322;border:1px solid var(--line);box-shadow:0 30px 80px -20px #000;-webkit-user-select:text;user-select:text}
 .card .cat{font-size:13px;font-weight:700;color:var(--c)}
@@ -108,11 +116,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <div id="mini" class="hud glass"><canvas id="mm" width="216" height="179"></canvas><small>N ↑ · © OpenStreetMap</small></div>
 <div id="quest" class="hud glass"><h2>Tonight's food run · <em id="qn">0/3</em></h2><ul id="ql"></ul></div>
 <div id="hint" class="hud glass">WASD walk · drag or Q/C turn · E enter · F street view · T time · M map · R station · V view</div>
-<div id="guide" class="hud glass"><i></i><span id="gName"></span><b id="gDist"></b><button id="gClear">Stop guiding</button></div>
+<div id="guide" class="hud glass"><i></i><span id="gArrow" aria-hidden="true">↑</span><span id="gName"></span><b id="gDist"></b><button id="gClear">Stop guiding</button></div>
 <div id="toast" class="hud glass" role="status" aria-live="polite"></div>
 <div id="fade"></div>
 <div id="rv"><div id="rvPano"></div>
-  <div id="rvBar" class="glass"><b id="rvTitle">Real street view</b><button id="rvFwd">Walk forward</button><button id="rvBack" class="pri">Back to the game</button></div>
+  <div id="rvBar" class="glass"><b id="rvTitle">Real street view</b><small>W/S walk · A/D turn · tap a glowing tag</small><button id="rvFwd">Walk forward</button><button id="rvBack" class="pri">Back to the game</button></div>
   <div id="rvMsg" class="glass"></div>
 </div>
 <div id="sv" class="veil"><div class="card" style="--c:#3ddc84">
@@ -127,8 +135,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <h1>성수, 비 온 뒤</h1>
   <div class="sub">Seongsu After Rain</div>
   <p>You come out of Seongsu Station just after the rain. Every street and building around you is traced from OpenStreetMap, and the four glowing doors are real places on Yeonmujang-gil and Seongsui-ro.</p>
-  <ul><li>Visit any 3 of the 4 spots to finish tonight's run</li><li>Each one opens its menu in won, with where the price came from and when</li><li>Press F anywhere to see the real street photo of where you stand</li><li>Lost? Press M for the full map, tap a shop in the list to get an arrow, or R to jump back to the station</li></ul>
-  <button class="btn pri" id="go" disabled>Loading the street…</button>
+  <ul><li>Visit any 3 of the 4 spots to finish tonight's run</li><li>Each one opens its menu in won, with where the price came from and when</li><li>Press F anywhere to swap to the real street photos of where you stand, with the shops tagged</li><li>Lost? Press M for the full map, tap a shop in the list to get an arrow, or R to jump back to the station</li></ul>
+  <div class="links" style="margin-top:0"><button class="btn pri" id="go" disabled>Loading the street…</button><button class="btn" id="goReal" hidden>Walk the real street (photos)</button></div>
   <div class="note">Map data © OpenStreetMap contributors (ODbL). Prices change; check before you go.</div>
 </div></div>
 
@@ -176,6 +184,8 @@ const OSM_B = `46~서울숲코오롱디지털타워2차:-205,98,-36,35,36,36,36,
 const OSM_R = `R~연무장길:44,65,-54,-18,-123,-47,-27,-11,-13,-5,-22,-10,-28,-12,-35,-12,-80,-30,-7,-2,-48,-18,-47,-16,-82,-30,-23,-8;R~뚝섬로5길:-413,79,75,-159;R~성수일로4길:-413,79,226,-3;R~성수일로4길:-133,0,-24,54,-30,22;R~연무장7길:-133,0,21,-57,11,-29,29,-82,19,-50,2,-5;R:-359,337,65,-64,143,-139;R~성수이로7가길:-92,271,7,-9,49,-134,26,-81;R~성수이로16길:76,169,66,26,31,13,116,45,8,3,119,45,123,50;R:-45,-238,2,-5,20,-50;R~성수이로14길:6,182,59,21,11,-34,27,-81;R~연무장11길:103,88,26,-84,28,-84,17,-50,3,-9;R~성수이로20길:100,-102,8,3,49,19,107,41,126,47,127,47,121,48,48,19,7,2;R~성수이로18길:129,4,103,38,127,49,127,47,117,44;R~성수이로10길:142,195,-10,29,-122,89,-57,29;R~성수일로4가길:-157,54,16,33,9,5,47,18,49,18;R~성수일로4가길:-131,166,34,-26,12,-30;R~연무장3길:-393,-100,21,-68,1,-3,22,-70,12,-37,14,-44,1,-4;R~연무장길:-258,-50,7,-22,-15,-63;R~연무장5길:-338,-80,14,-12,54,-41,4,-2,7,-8,31,-83,20,-53,1,-3;R~성수일로6길:100,-102,-8,-2,-41,-15,-7,-6,-116,-43,-156,-58,-49,-30,-60,-22,-158,-50;R~연무장5가길:-101,-86,-27,-10,-13,-5,0,0;R~연무장7가길:9,-10,-62,-24,-59,-23;R~연무장5가길:-53,-34,11,-29;R~연무장길:-160,-11,32,-85;R~연무장길:-173,-16,32,-85;R~연무장길:-195,-26,30,-83;R~연무장5길:-270,-133,-15,-28,-64,-80;R~연무장3길:-345,-82,-9,-48,-8,-38,-3,-1,-6,-2;R~연무장1길:-372,-168,-32,-10,-51,-43;R~성수이로22길:133,-233,8,3,59,21;R~연무장9길:-10,47,19,-57,9,-30,26,-85;S~아차산로:-617,-440,56,21,25,10,25,9,33,13,156,61,115,44,58,21;F:-228,-226,-12,3,-33,-16,-27,-12,-30,-14,-7,-13;F:-330,-265,-6,23,0,7,8,9,8,3,2,2,1,2,3,10,5,7,9,3,11,-7,9,-10,1,-1,3,-2,27,1,9,-5;F:-318,-221,10,-6,0,-11,0,-5,8,-8;F:-273,-239,-6,22;T~아차산로7길:-125,-329,-17,49,-2,5,-5,14;S~아차산로:-149,-261,98,38,115,42;R~성수이로7길:-187,76,-43,-92,7,-22;R~성수이로7길:-92,271,-34,-97,-5,-8,-12,-20,-8,-12,-36,-58;S~아차산로:119,-161,13,5,45,17,109,42,104,39;S~아차산로:122,-175,-167,-63,-99,-37,-190,-72,-140,-53,-145,-56,-187,-76,-52,-18,-25,-9,-93,-36,-14,-6,-1,0,-10,-4;T~성수이로:122,-175,2,-8,9,-50,2,-8,18,-80,16,-73,2,-13;R~아차산로9길:255,-374,-29,83,0,2,-26,80;R~아차산로9길:200,-209,-19,50,-2,5;R~성수이로22길:200,-209,111,43;S~아차산로:291,-109,-112,-45,-42,-16,-15,-5;T~성수이로:-57,373,4,-11,6,-20,14,-43,39,-117,38,-117,53,-160,3,-7,3,-8,13,-40,3,-11;C:181,-159,113,43,125,46,122,47;S~아차산로:64,-181,55,20;F:129,-147,3,-9,5,-14,2,-5;R~연무장길:623,284,-7,-2,-49,-19,-58,-22,-56,-21,-125,-47,-125,-47,-100,-38,-59,-23;F:115,-187,1,-18,8,-25,2,-6,1,-7;C:134,-180,5,5,42,16;F:115,-187,9,4,10,3;F:161,-310,-19,71,-1,9;F:127,-243,35,-153;F:142,-239,-7,-2,-8,-2;F:115,-187,-2,1;F:107,-153,9,3,10,4;F:95,-113,8,3,7,3;F:94,-109,-2,5,-1,4;F:91,-97,6,2,9,3;F:109,-105,-1,6,-2,5;F:126,-146,-5,6,-11,33,-1,2;F:106,-94,0,2,-52,152;C:64,-166,42,15;F:106,-151,-9,27,0,4,-2,7,-1,4;F:91,-100,0,3,-51,152;R~연무장9길:44,-125,17,-47,3,-9;R~성수일로8길:-23,-293,149,57,7,3;C:-977,-579,169,71,14,6,49,21,80,32,50,20,50,19,25,10,24,10,21,8,7,10,5,2,9,4,13,-3,138,47,24,8,91,35,60,24,95,37,15,7,99,39,3,6;C:107,-153,-1,2;C:129,-147,-3,1;C:129,-147,45,17,110,40,125,46,127,48,105,39,19,12;F:141,-230,-9,43,2,7;C:115,-187,-158,-56,-41,-15,-58,-22,-187,-71,-2,-5,-20,-13,-7,4,-3,1,-98,-35,-4,-6,-8,-3,-6,-3,-5,0,-75,-30,-65,-26,-85,-35,-94,-38,-48,-20,-5,-3,-46,-27,-22,-13,-18,-19,-6,-5;R~연무장5가길:18,-40,-60,-23,-33,-13;R~연무장5가길:-75,-76,-26,-10;R~연무장5가길:-141,-101,-24,-8,-94,-34`;
 const OSM_RAIL = `sb~성수지선:-435,-531,-5,25,-1,18,0,18,1,13,0,1,4,18,2,9,7,14,9,19,11,15,16,19,20,15,31,12,36,14,106,40,69,30,54,21,196,72;sb~성수지선:-58,-246,-8,-3,-67,-25,-157,-57,-51,-23,-15,-9,-15,-10,-11,-11,-11,-13,-12,-13,-6,-11,-8,-14,-4,-14,-5,-12,-3,-18,-2,-13,0,-13,1,-11,1,-8,2,-10,5,-17,7,-22,10,-33,8,-20,4,-14,5,-18,12,-39,12,-38,8,-26,2,-7,7,-22,6,-19,12,-37,17,-57,9,-29,9,-26,20,-60,20,-65,12,-40,16,-58;p:122,-160,2,-4,-187,-70,-1,3,-1,2,187,70,0,-1;p:126,-170,1,-5,-186,-70,-2,4,187,71;sb:195,-143,-26,-7,-27,-8;sb:144,-162,25,12,24,12;sb~2호선:-103,-250,226,85,11,4,8,3,51,20,24,9,54,20,227,86;sb~2호선:-61,-238,-8,-3,-32,-12,-367,-140;sb:121,-158,76,29,19,3,53,20,225,86;sb:499,-33,-225,-85,-53,-20,-15,-8,-47,-18,-24,-9,-24,-9,-169,-64;sb~2호선:144,-162,-17,-6,-188,-70`;
 
+// Named businesses (shop / amenity / tourism / craft / office / leisure) from the same OSM download: name|name:en|category|x|z|OSM id.
+const OSM_POI = `라성보석사우나|Raseongboseok Sauna|leisure:sauna|176|-270|n368858381;하루앤원데이||shop:coffee|-123|-236|n4696600909;GS25|GS25|shop:convenience|-224|-219|n4696600914;IBK기업은행|Industrial Bank of Korea|bank|-66|-151|n4696600942;토프레소||shop:coffee|-72|-132|n4696600943;광장족발||restaurant|-75|-175|n4696655236;원조천수소곱창구이||restaurant|-100|-226|n4696859799;세광미싱||shop:yes|-207|-267|n4698266942;유니온스타볼링장||leisure:bowling_alley|-84|-111|n4698350774;소문난성수감자탕||restaurant|-114|-33|n5001705821;Maxim Mural||tourism:attraction|-199|76|n5003261128;블루클럽 성수역점||shop:hairdresser|-99|-267|n5515368283;비어킹||bar|-89|-263|n5515368284;하모니마트||shop:supermarket|-53|-258|n5515368292;신사소곱창||restaurant|-145|-247|n5579731216;건국약국||pharmacy|-129|-241|n5579731219;세븐일레븐|7-Eleven|shop:convenience|-135|-244|n5579731220;대림창고|Daerim Changgo|cafe|63|103|n6333764786;Supy||shop:clothes|33|82|n6517560885;이디야커피|Ediya Coffee|cafe|-158|-215|n7016579490;일일향||restaurant|-55|-172|n7016579491;올리브영||shop:chemist|-59|-182|n7016579492;목로||restaurant|-86|-54|n7257112817;스타벅스|Starbucks|cafe|103|-52|n7494201051;GS25||shop:convenience|-26|-81|n7499863239;GS25||shop:convenience|-86|-102|n7499863240;CU||shop:convenience|109|-197|n7528185085;Subway||fast_food|111|-207|n7528185285;킹카노래방||bar|130|-189|n7528187285;라성식자재마트||shop:supermarket|155|-236|n9239751564;MAMMOTH COFFEE EXPRESS||cafe|143|-207|n9239751565;빽다방|Paik's Coffee|cafe|125|-254|n9239751566;뚜레쥬르|Tous Les Jours|shop:bakery|127|-261|n9239751567;이마트24|Emart 24|shop:convenience|129|-268|n9239751568;이디야커피|Ediya Coffee|cafe|167|-271|n9239751571;청춘극장||theatre|177|-258|n9415263874;고운||pub|-131|-206|n10206430055;스타벅스|Starbucks|cafe|-27|-192|n10219165687;뚝도농원||pub|-221|-276|n10219181234;홍콩반점||pub|-90|-230|n10219205140;성수찌개||restaurant|-109|-79|n10222784035;환희 노래방||karaoke_box|-82|-58|n10225500213;화포식당||restaurant|-95|-78|n10225500214;유미상사||craft|-99|-73|n10225500215;슈클리어||shop:shoe_repair|-99|-72|n10225500216;롯데리아|Lotteria|fast_food|164|-258|n10588012589;스케줄 성수||restaurant|-26|-188|n10711556326;모르므로||restaurant|-378|-113|n10722873418;기러기둥지 성수||craft|-200|-15|n10743106420;천하제일솥뚜껑||restaurant|-182|136|n10794763387;대취||bar|-98|-42|n10813703153;Gejangmun Seongsu||restaurant|32|-18|n10862521540;칙피스 성수점|Chick Peace|restaurant|-251|-188|n10875132406;오로라 베이커리 카페||shop:bakery|175|-93|n11003176672;소안도풍경||restaurant|186|-96|n11003176673;기소야||restaurant|179|-97|n11003176674;본설렁탕||restaurant|200|-79|n11003176675;성수 BONE||restaurant|178|-95|n11003176676;뉴바디피트니스센터||leisure:fitness_centre|17|-169|n11003190740;시옹마오||restaurant|-109|-79|n11003190741;금손||restaurant|-126|-74|n11052440854;더스토리지룸||bar|-94|-76|n11080759582;페이퍼 플레이트||restaurant|86|115|n11097581622;탄스이카부츠||restaurant|-29|-47|n11106945401;전통 숯불꼼장어||restaurant|77|-154|n11158857894;젠젠||cafe|155|-31|n11368779969;헤이피자||restaurant|13|66|n11368800869;길동우동||restaurant|-142|4|n11368851969;도어투성수 by GS25||shop:convenience|-187|-14|n11368852069;르프리크||restaurant|-270|-173|n11405070696;먼치스앤구디스|Munchies And Goodies|shop:bakery|-211|-39|n11406465684;문화식당||restaurant|-171|52|n11406465685;자연도소금빵||shop:bakery|-20|49|n11406465686;미도인||restaurant|-78|-54|n11406465687;효자동목고기||restaurant|-29|-104|n11406469680;부산밀면||restaurant|-211|-148|n11406469681;나이스두잉버거샵||restaurant|-164|-130|n11406469682;달래해장||restaurant|-58|-262|n11406469683;이와자루||pub|-374|-234|n11406966524;Nudake||cafe|-141|137|n11524320515;CU||shop:convenience|95|-122|n11549644703;공차|Gong Cha|cafe|94|-116|n11549644704;CU||shop:convenience|52|5|n11549644705;이마트24|emart24|shop:convenience|-4|59|n11576191643;토끼와거북전||restaurant|88|-133|n11683090185;능동미나리 성수직영점||restaurant|-157|-1|n11763907570;우리마키||restaurant|-167|91|n11782561313;안녕, 피어싱||shop:fashion_accessories|-135|-10|n11827364404;noirmood||shop:jewelry|-28|46|n11827366712;패스트파이브||office|90|-272|n11888978934;샤브인서울 성수점||restaurant|-5|-162|n11962299450;대림국수 성수점||restaurant|-59|-40|n11971208468;타이거풀A||restaurant|-98|181|n12073354643;조조칼국수 성수점||restaurant|94|-272|n12074367716;이가네 양꼬치||restaurant|61|-148|n12074377377;온슬||restaurant|-67|-51|n12074397428;(주)더기프팅컴퍼니||office|-202|-17|n12074429140;프리미스(PRIMISE)||cafe|-129|15|n12074601609;매머드 익스프레스 성수역점||restaurant|145|-200|n12074685867;디엑스와이지|Rivoli|restaurant|20|5|n12074718327;국일돼지왕갈비살||restaurant|154|-125|n12074785771;맛닭꼬 성수역점||restaurant|103|-215|n12074785774;장위동 유성집 성동점||restaurant|185|-270|n12074785788;so far(소파)||restaurant|-142|35|n12074785814;행운한식||restaurant|199|67|n12074785824;대낚식당||restaurant|-159|-75|n12074785829;OB광장||restaurant|145|-200|n12074785833;진도부대찌개||restaurant|135|-72|n12074785835;시골가마솥삼겹살||restaurant|145|-200|n12074785863;청춘 고깃간||restaurant|-117|-200|n12074785880;Peaches D8NE||cafe|-378|-183|n12177129183;단니네일||shop:beauty|-198|-147|n12234894500;성수아카데미타워 앞||bicycle_rental|155|-268|n12372953640;성수역3번출구||bicycle_rental|80|-156|n12372983942;유원지식산업센터 앞||bicycle_rental|16|-179|n12372984734;Balbal Vintage Seongsu||shop:clothes|-303|-57|n12754262201;서울브루어리|Seoul Brewery|pub|-293|-28|n13013364703;삿포로 프리미엄 비어스탠드|Sapporo Premium Beer Stand|pub|-260|-180|n13013364704;Blue Elephant||cafe|-31|9|n13703093417;Brewing Ceremony||cafe|-48|-58|n13703093423;Looop||cafe|-297|-164|n13722546901;이구키즈 성수||shop:baby_goods|-293|-269|n13758008922;Hidden Blind Box Mini Mart||shop:toys|58|-25|n13761630197;우란2경||theatre|-119|-120|n13805210177;세븐일레븐 성수우리큐브점||shop:convenience|160|-20|n13911612570;세븐일레븐 디지털타워점||shop:convenience|-343|27|n13911612619;이마트24 트랜드랩 성수점||shop:convenience|-26|-188|n13911616123;이마트24 성수AK점||shop:convenience|157|138|n13911616145;CU 현대테라스타워점||shop:convenience|-192|-136|n13911616150;메디큐브 성수||shop:cosmetics|-214|2|n13926173003;(주)안목성수||restaurant|195|172|n13946956920;주식회사 식당컴퍼니 소바식당||restaurant|-67|-30|n13946956973;(주)헤비스테이크 성수점||restaurant|-200|-12|n13946956982;구시월닭한마리||restaurant|-64|-61|n13946956988;초이다이닝 성수점||restaurant|-81|28|n13946956999;찐짜식당||restaurant|-175|74|n13946958658;화화돈||restaurant|-79|-53|n13946958691;룡룡버거 하우스 성수점||restaurant|97|-24|n13946958722;순대실록 성수역점||restaurant|153|-124|n13946958755;핵밥 성수점||restaurant|-119|-68|n13946958765;타니노||restaurant|-74|-6|n13946958769;주식회사 백옥||restaurant|50|185|n13946958788;무화화||restaurant|-226|-204|n13946958791;주식회사 능동미나리 성수지점||restaurant|-159|-1|n13946958809;나누리잡화점||restaurant|-90|-5|n13946958824;비디버거 성수역연무장길 점심저녁||restaurant|58|187|n13946958831;향토칼국수||restaurant|143|-199|n13946958849;성수감자탕(하윤점)||restaurant|-101|-28|n13946958858;갯벌의 조개 성수역점||restaurant|47|-244|n13946958879;조이푸드||restaurant|-204|130|n13946958891;네기 라이브||restaurant|76|-97|n13946958917;보끔당 성수본점||restaurant|6|-255|n13946958938;목탄||restaurant|-168|-56|n13946958942;사토규카츠 성수직영점||restaurant|-170|-78|n13946958947;오늘, 완탕||restaurant|9|61|n13946958959;CAT&F 캣앤에프||restaurant|-266|-80|n13946958961;효뜨||restaurant|173|81|n13946958964;마루마끼 성수||restaurant|-176|-32|n13946958967;성수 까망||restaurant|-85|-69|n13946958995;쭈꾸미도사||restaurant|36|-159|n13946959009;캠든파크||restaurant|22|84|n13946959041;사델스 서울||restaurant|112|107|n13946959044;진국당 성수국밥본점||restaurant|-312|66|n13946959052;김사부코다리||restaurant|-57|-133|n13946959061;노비아 에 노비오||restaurant|114|-77|n13946959062;젠바오 ZHENBAO||restaurant|101|-270|n13946959074;희희 더블해피니스||restaurant|-157|-84|n13946959077;고토리||restaurant|-69|-49|n13946959099;멘츠루||restaurant|167|-53|n13946959101;성수옥 성수지점||restaurant|-343|27|n13946959104;도그아웃 성수||restaurant|-23|-31|n13946959120;주식회사 식당컴퍼니 텐동식당||restaurant|-74|-65|n13946959129;핌피 성수||restaurant|17|-9|n13946959139;외가집||restaurant|-379|-109|n13946959169;목로(MOKROE)||restaurant|-89|-57|n13946959181;(주)성격에프앤비 탐광||restaurant|-29|-47|n13946959212;히노신||restaurant|-130|-74|n13946959247;파벤(Far ben)||restaurant|-27|197|n13946959249;원산면옥||restaurant|186|-269|n13946959259;남다른본가 닭한마리||restaurant|-80|-102|n13946959263;남짐릇||restaurant|4|-34|n13946959274;쎄비 하우스||restaurant|-20|-42|n13946959281;달맞이광장바베큐 성수점||restaurant|-220|-265|n13946959297;플로렌틴||restaurant|103|149|n13946959303;사우나미||restaurant|-172|-70|n13946959305;벱(BEP)||restaurant|-156|74|n13946959316;멘야마쯔리 성수점||restaurant|-12|-89|n13946959332;에스메로(ESMERO)||restaurant|200|159|n13946959342;(주)클리퍼스||restaurant|118|-26|n13946959354;맵달서울성수||restaurant|132|162|n13946959382;지키(Tziki)||restaurant|-134|-65|n13946959393;금수저함바식당||restaurant|-248|68|n13946959398;소바마에 니고||restaurant|-164|-66|n13946959414;멘야포모 성수점||restaurant|-187|-74|n13946959429;코코로반 성수본점||restaurant|-4|70|n13946959445;규엔당 성수본점||restaurant|-37|-18|n13946959459;얌샘김밥 성수역점||restaurant|-183|-148|n13946959467;쉐이크쉑 성수||restaurant|-127|12|n13946959478;oyoyoy 오이오이오이||restaurant|-170|48|n13946959485;풍조미역||restaurant|94|-236|n13946959503;육전국밥 성수역점||restaurant|-174|-249|n13946959506;건너집||restaurant|16|103|n13946959515;황금어장||restaurant|-114|-207|n13946959520;스시카제||restaurant|-98|-40|n13946959532;미루성수||restaurant|-161|-75|n13946959535;삼선 회사랑||restaurant|-55|-275|n13946959546;바른왁싱성수점||shop:beauty|40|-42|n13947201671;끌리메 성수점||shop:beauty|-295|-42|n13947202882;뷰티에뜰||shop:beauty|-169|49|n13947202983;벨라스퀘어||shop:beauty|126|-109|n13947203127;제이비쥬||shop:beauty|-105|-230|n13947203226;Cool street of trendy brand stores and eats|Seongsu Shopping Street|tourism:attraction|115|87|n13983861087;Dior||shop:clothes|-318|-110|n14361285601;빅토리아 모텔||tourism:motel|-152|-248|w475986013;쎈느||cafe|-206|-241|w475986015;성수근린공원|Seongsu Neighborhood Park|leisure:park|-292|-233|w475986016;Winebow||shop:wine|-131|-30|w564869571;호우키||restaurant|-146|-70|w583438416;누목(NUMOK)||restaurant|-158|-76|w583438423;춘하추우동||restaurant|-336|-89|w583441847;탬버린즈|Tamburins|shop:perfumery|-283|-113|w1229858813`;
 const dec = s => { const a = s.split(',').map(Number), out = []; let x = 0, z = 0; for (let i = 0; i < a.length; i += 2) { x += a[i]; z += a[i + 1]; out.push([x, z]); } return out; };
 const head = s => { const k = s.lastIndexOf(':'); return [s.slice(0, k), dec(s.slice(k + 1))]; };
 const BOUND = {x0:-375, x1:195, z0:-275, z1:195};
@@ -368,7 +378,6 @@ function facade(kind, lit) {
   }
   return [rep(tex(c), 1 / 12, 1 / 13.2), rep(tex(e), 1 / 12, 1 / 13.2)];
 }
-const SIGNS = ['카페', '베이커리', '편집숍', '빈티지', '소품샵', '와인바', '파스타', '국밥', '안경', '꽃집', '서점', '팝업스토어', '디저트', '라멘', '브런치', '수제화', '갤러리', '젤라또', '타코', '호프', '편의점', '세탁소', '부동산', '네일'];
 function shopTex() {
   const W = 256, H = 80, [c, g] = cv(W, H), [e, ge] = cv(W, H);
   g.fillStyle = '#2b2a2c'; g.fillRect(0, 0, W, H); ge.fillStyle = '#000'; ge.fillRect(0, 0, W, H);
@@ -377,7 +386,6 @@ function shopTex() {
     if (rnd() < .18) { g.fillStyle = '#8a8c90'; g.fillRect(x + 3, 24, 58, 56); g.fillStyle = 'rgba(0,0,0,.25)'; for (let y = 26; y < 80; y += 3) g.fillRect(x + 3, y, 58, 1); continue; }
     const bgc = pick(['#f2efe8', '#1d1d1f', '#2c4a3e', '#7a2e22', '#e9d8b4', '#244a6b', '#efe3c8']), dark = ['#1d1d1f', '#2c4a3e', '#7a2e22', '#244a6b'].includes(bgc);
     g.fillStyle = bgc; g.fillRect(x + 3, 4, 58, 17);
-    const s = pick(SIGNS); g.fillStyle = dark ? '#fff4e0' : '#1d1d1f'; g.font = `${s.length > 4 ? 10 : 13}px "Black Han Sans", sans-serif`; g.textAlign = 'center'; g.fillText(s, x + 32, 17);
     if (rnd() < .65) { ge.fillStyle = dark ? '#fff0d0' : bgc; ge.globalAlpha = .55; ge.fillRect(x + 3, 4, 58, 17); ge.globalAlpha = 1; }
     g.fillStyle = '#17171a'; g.fillRect(x + 2, 24, 60, 56);
     glassGrad(g, x + 5, 27, 54, 53, '#4b4239', '#6d5a46');
@@ -510,6 +518,44 @@ async function main() {
       for (let gi = Math.floor((Math.min(ax, bx) - hw) / GRID); gi <= Math.floor((Math.max(ax, bx) + hw) / GRID); gi++) for (let gj = Math.floor((Math.min(az, bz) - hw) / GRID); gj <= Math.floor((Math.max(az, bz) + hw) / GRID); gj++) { const k = key(gi, gj); if (!rgrid.has(k)) rgrid.set(k, []); rgrid.get(k).push(seg); } } }
   const onRoad = (x, z) => { const l = rgrid.get(key(Math.floor(x / GRID), Math.floor(z / GRID))); if (l) for (const [ax, az, bx, bz, hw] of l) { const q = nearSeg(x, z, ax, az, bx, bz); if (Math.hypot(q[0] - x, q[1] - z) < hw) return true; } return false; };
   const blocked = (x, z) => { const l = grid.get(key(Math.floor(x / GRID), Math.floor(z / GRID))); if (l) for (const b of l) if (inside(x, z, b.pts)) return true; return false; };
+  // ---------- real business signs (OpenStreetMap names, placed on the facade nearest each business) ----------
+  const POIS = OSM_POI.split(';').map(s => { const [name, en, cat, x, z, id] = s.split('|'); return {name, en, cat, x:+x, z:+z, id}; });
+  const roadDist = (x, z) => { let m = 99; for (let i = Math.floor(x / GRID) - 1; i <= Math.floor(x / GRID) + 1; i++) for (let j = Math.floor(z / GRID) - 1; j <= Math.floor(z / GRID) + 1; j++) { const l = rgrid.get(key(i, j)); if (l) for (const [ax, az, bx, bz] of l) { const q = nearSeg(x, z, ax, az, bx, bz); m = Math.min(m, Math.hypot(q[0] - x, q[1] - z)); } } return m; };
+  const signStyle = c => c === 'cafe' || c === 'shop:coffee' ? pick([['#f3efe6', '#2a1f18'], ['#1f3a2e', '#f3efe6']]) : c === 'restaurant' || c === 'fast_food' ? [pick(['#7a2e22', '#1f3a2e', '#2b2b2e', '#8a5a1e', '#f2ead8']), '#fff4e0'] : c === 'pub' || c === 'bar' || c === 'karaoke_box' ? ['#151517', '#ffcf6a'] : c === 'shop:convenience' ? ['#ffffff', '#1d4f9c'] : c.includes('bakery') ? ['#e9d8b4', '#5a3a20'] : /beauty|cosmetic|perfum|jewel|accessor/.test(c) ? ['#f6dfe4', '#7a2e4a'] : ['#e8e6e0', '#222'];
+  function realSignTex(txt, [bg, fg]) {
+    const [m, mg] = cv(4, 4); mg.font = '44px "Black Han Sans", sans-serif'; const w = Math.min(760, Math.ceil(mg.measureText(txt).width) + 44);
+    const [c, g] = cv(w, 64); g.fillStyle = bg; g.fillRect(0, 0, w, 64); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, 60);
+    g.fillStyle = bg === '#f2ead8' ? '#3a2a1e' : fg; g.font = '44px "Black Han Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, 35, w - 24);
+    return [tex(c), w / 64];
+  }
+  const signMats = [], signsOn = new Map(), SKIP_SIGN = /bicycle_rental|leisure:park|tourism:attraction/;
+  for (const q of POIS) {
+    if (SKIP_SIGN.test(q.cat)) continue;
+    let best = null, bs = 1e9;
+    for (const b of buildings) {
+      if (!b.solid || q.x < b.x0 - 16 || q.x > b.x1 + 16 || q.z < b.z0 - 16 || q.z > b.z1 + 16) continue;
+      const n = b.pts.length;
+      for (let k = 0; k < n; k++) {
+        const A = b.pts[k], B = b.pts[(k + 1) % n], L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 2) continue;
+        const np = nearSeg(q.x, q.z, A[0], A[1], B[0], B[1]), d = Math.hypot(np[0] - q.x, np[1] - q.z); if (d > 16) continue;
+        const sc = d + .7 * roadDist((A[0] + B[0]) / 2, (A[1] + B[1]) / 2) - Math.min(L, 8) * .15;
+        if (sc < bs) { bs = sc; best = {b, A, B, L, np}; }
+      }
+    }
+    if (!best) continue;
+    const {b, A, B, L, np} = best, ux = (B[0] - A[0]) / L, uz = (B[1] - A[1]) / L;
+    let nx = -uz, nz = ux; const mxp = (A[0] + B[0]) / 2, mzp = (A[1] + B[1]) / 2; if (inside(mxp + nx * .4, mzp + nz * .4, b.pts)) { nx = -nx; nz = -nz; }
+    const [t, asp] = realSignTex(q.name, signStyle(q.cat)), h = .85, w = Math.min(asp * h, L * .9, 7.5);
+    const along = Math.max(w / 2 + .2, Math.min(L - w / 2 - .2, (np[0] - A[0]) * ux + (np[1] - A[1]) * uz));
+    const px = A[0] + ux * along, pz = A[1] + uz * along, list = signsOn.get(b) || [];
+    let y = Math.min(3.25, b.height - .6); while (list.some(([sx, sz, sy]) => Math.abs(sy - y) < .5 && Math.hypot(sx - px, sz - pz) < w / 2 + 1.5)) y += 1.05;
+    if (y > b.height - .3) continue;
+    list.push([px, pz, y]); signsOn.set(b, list);
+    const mat = new THREE.MeshStandardMaterial({map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:1, roughness:.6}); signMats.push(mat);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); sign.position.set(px + nx * .14, y, pz + nz * .14); sign.rotation.y = Math.atan2(nx, nz); scene.add(sign);
+    q.sx = px + nx * 1.2; q.sz = pz + nz * 1.2;
+  }
+
 
   // ---------- Line 2 viaduct and Seongsu Station ----------
   const deckMat = new THREE.MeshStandardMaterial({color:0x9a9c9f, roughness:.8, transparent:true, opacity:.55, depthWrite:false}), pierMat = new THREE.MeshStandardMaterial({color:0x8d8f93, roughness:.85});
@@ -614,15 +660,15 @@ async function main() {
 
   // ---------- time of day ----------
   const TIMES = [
-    {name:'Day', top:'#7ea4cc', hor:'#d5dce2', fog:0xc8d0d8, fn:150, ff:420, hs:0xe4ecff, hg:0x6b5f55, hi:1.45, sc:0xfff4e2, si:2.6, sd:[-.45, 1, .32], exp:1, win:0, shop:.3, lamp:0, bulb:0x9a9a9a, rain:.12, wet:.45, bloom:.1, umb:.25},
-    {name:'Sunset', top:'#2a3566', hor:'#f2a26e', fog:0x9a7884, fn:110, ff:330, hs:0xa8b4e8, hg:0x4a3030, hi:1, sc:0xffa45c, si:2, sd:[-1, .3, .55], exp:1.05, win:.7, shop:1, lamp:30, bulb:0xffc27a, rain:.4, wet:.28, bloom:.32, umb:.6},
-    {name:'Night', top:'#04050d', hor:'#1b1f3d', fog:0x12142b, fn:80, ff:240, hs:0x6a78c0, hg:0x1a1420, hi:.75, sc:0x8fa0ff, si:.5, sd:[-.3, 1, .5], exp:1.15, win:1, shop:1.6, lamp:70, bulb:0xffc27a, rain:1, wet:.14, bloom:.6, umb:.9}
+    {name:'Day', top:'#7ea4cc', hor:'#d5dce2', fog:0xc8d0d8, fn:150, ff:420, hs:0xe4ecff, hg:0x6b5f55, hi:1.45, sc:0xfff4e2, si:2.6, sd:[-.45, 1, .32], exp:1, win:0, shop:.3, sign:.12, lamp:0, bulb:0x9a9a9a, rain:.12, wet:.45, bloom:.1, umb:.25},
+    {name:'Sunset', top:'#2a3566', hor:'#f2a26e', fog:0x9a7884, fn:110, ff:330, hs:0xa8b4e8, hg:0x4a3030, hi:1, sc:0xffa45c, si:2, sd:[-1, .3, .55], exp:1.05, win:.7, shop:1, sign:.75, lamp:30, bulb:0xffc27a, rain:.4, wet:.28, bloom:.32, umb:.6},
+    {name:'Night', top:'#04050d', hor:'#1b1f3d', fog:0x12142b, fn:80, ff:240, hs:0x6a78c0, hg:0x1a1420, hi:.75, sc:0x8fa0ff, si:.5, sd:[-.3, 1, .5], exp:1.15, win:1, shop:1.6, sign:1.05, lamp:70, bulb:0xffc27a, rain:1, wet:.14, bloom:.6, umb:.9}
   ];
   let TOD = TIMES[2]; const sunDir = new THREE.Vector3();
   function applyTime(i) {
     TOD = TIMES[i]; scene.background = skyTex(TOD.top, TOD.hor); scene.fog.color.set(TOD.fog);
     hemi.color.set(TOD.hs); hemi.groundColor.set(TOD.hg); hemi.intensity = TOD.hi; sun.color.set(TOD.sc); sun.intensity = TOD.si; sunDir.set(...TOD.sd).normalize();
-    renderer.toneMappingExposure = TOD.exp; for (const m of wallMats) m.emissiveIntensity = TOD.win; for (const m of shopMats) m.emissiveIntensity = TOD.shop;
+    renderer.toneMappingExposure = TOD.exp; for (const m of wallMats) m.emissiveIntensity = TOD.win; for (const m of shopMats) m.emissiveIntensity = TOD.shop; for (const m of signMats) m.emissiveIntensity = TOD.sign;
     pool.forEach(l => { l.intensity = TOD.lamp; }); bulbMat.color.set(TOD.bulb); roadMat.roughness = TOD.wet;
     bloom.strength = TOD.bloom; rain.visible = TOD.rain > .05; rain.material.opacity = .5 * TOD.rain;
     for (const w of walkers) w.umb.visible = rnd() < TOD.umb;
@@ -699,7 +745,7 @@ async function main() {
     const real = el('button', 'btn', 'See the real storefront'); real.onclick = () => { closeShop(); window.__street(st); };
     links.append(close, real, link('btn', 'Naver Map', 'https://map.naver.com/p/search/' + encodeURIComponent(st.ko.replace(/ in /, ' ') + ' ' + st.addr.replace('서울 ', ''))), link('btn', 'OSM entry', 'https://www.openstreetmap.org/node/' + st.node));
     c.append(links, el('div', 'note', 'Menus and prices change. Treat these as a guide and check the shop before you go.'));
-    $('#menu').classList.add('on'); menuOpen = true; close.focus(); visited.add(st); drawQuest(); SND.door(); if (target && target.st === st) $('#gClear').click();
+    $('#menu').classList.add('on'); menuOpen = true; close.focus(); visited.add(st); drawQuest(); if (st.rvSpan) st.rvSpan.textContent = 'Visited · open the menu'; SND.door(); if (target && target.st === st) $('#gClear').click();
   }
   function closeShop() {
     $('#menu').classList.remove('on'); menuOpen = false;
@@ -813,6 +859,7 @@ async function main() {
     if (d < 4) { toast('You have arrived: ' + target.name); $('#gClear').click(); return; }
     arrow.visible = true; arrow.position.set(p.x + dx / d * 2.4, .2, p.z + dz / d * 2.4); arrow.rotation.set(-Math.PI / 2, Math.atan2(-dx, -dz), 0);
     $('#gDist').textContent = Math.round(d) + ' m';
+    const head = rvOpen ? rvPan : ((Math.atan2(-Math.sin(camYaw), Math.cos(camYaw)) * 180 / Math.PI) + 360) % 360; $('#gArrow').style.transform = `rotate(${((Math.atan2(dx, -dz) * 180 / Math.PI) - head + 720) % 360}deg)`;
   }
 
   // full map
@@ -831,6 +878,7 @@ async function main() {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if (set.labels < 2 && BM.s > .8) { g.font = `600 ${11 * dpr}px Figtree, sans-serif`; g.fillStyle = 'rgba(255,207,138,.85)'; for (const [n, list] of named) for (const [x, z] of list) g.fillText(n, X(x), Z(z)); }
     if (set.labels === 0 && BM.s > 1.6) { g.font = `500 ${10 * dpr}px Figtree, sans-serif`; g.fillStyle = 'rgba(233,227,255,.7)'; for (const b of buildings) if (b.name) g.fillText(b.name, X(b.cx), Z(b.cz)); }
+    if (set.labels === 0 && BM.s > 2.2) { g.font = `600 ${10 * dpr}px Figtree, sans-serif`; for (const q of POIS) { if (SKIP_SIGN.test(q.cat)) continue; g.fillStyle = '#ffb25a'; g.beginPath(); g.arc(X(q.x), Z(q.z), 2.5 * dpr, 0, 7); g.fill(); g.fillStyle = 'rgba(255,244,230,.9)'; g.fillText(q.name, X(q.x), Z(q.z) - 9 * dpr); } }
     if (target) { g.setLineDash([6 * dpr, 6 * dpr]); g.strokeStyle = target.col; g.lineWidth = 2 * dpr; g.beginPath(); g.moveTo(X(player.position.x), Z(player.position.z)); g.lineTo(X(target.x), Z(target.z)); g.stroke(); g.setLineDash([]); }
     hits = [];
     for (const d of DESTS) {
@@ -890,11 +938,14 @@ async function main() {
     const [lat, lng] = toLL(x, z);
     if (!hasKakao) { fallback(lat, lng, pan, title); return; }
     let k; try { k = await loadKakao(); } catch { fallback(lat, lng, pan, title); return; }
-    rvOpen = true; $('#rv').classList.add('on'); $('#rvTitle').textContent = title; rvMsg('Loading the real street…'); SND.whoosh();
+    rvOpen = true; document.body.classList.add('rvmode'); $('#rv').classList.add('on'); $('#rvTitle').textContent = title; rvMsg('Loading the real street…'); SND.whoosh();
     if (!rv) {
       rv = new k.maps.Roadview($('#rvPano')); rvc = new k.maps.RoadviewClient();
       const face = () => { rv.setViewpoint({pan:wantPan, tilt:0, zoom:0}); rvMsg(''); rvBusy = false; };
       k.maps.event.addListener(rv, 'init', face); k.maps.event.addListener(rv, 'panoid_changed', () => setTimeout(face, 60));
+      k.maps.event.addListener(rv, 'init', () => rvDecorate(k));
+      k.maps.event.addListener(rv, 'position_changed', () => { const q = rv.getPosition(); if (q) rvPos = toXZ(q.getLat(), q.getLng()); });
+      k.maps.event.addListener(rv, 'viewpoint_changed', () => { rvPan = rv.getViewpoint().pan; });
     } else rv.relayout();
     wantPan = pan;
     rvc.getNearestPanoId(new k.maps.LatLng(lat, lng), 60, id => { if (id === null) { rvMsg('No street photo within 60 m of this spot. Try another street.'); return; } rv.setPanoId(id, new k.maps.LatLng(lat, lng)); });
@@ -907,7 +958,7 @@ async function main() {
     setTimeout(() => { rvBusy = false; }, 2500);
   }
   function closeStreet() {
-    if (!rvOpen) return; rvOpen = false; $('#rv').classList.remove('on'); rvMsg('');
+    if (!rvOpen) return; rvOpen = false; document.body.classList.remove('rvmode'); $('#rv').classList.remove('on'); rvMsg(''); rvPos = null;
     const p = rv && rv.getPosition();
     if (p) { const [x, z] = toXZ(p.getLat(), p.getLng()); if (x > BOUND.x0 && x < BOUND.x1 && z > BOUND.z0 && z < BOUND.z1 && (onRoad(x, z) || !blocked(x, z))) { player.position.set(x, 0, z); const r = rv.getViewpoint().pan * Math.PI / 180; yaw = Math.atan2(Math.sin(r), -Math.cos(r)); camera.position.copy(player.position).add(camOffset()); } }
     SND.ui();
@@ -916,9 +967,33 @@ async function main() {
   const streetHere = () => { const p = player.position; openStreet(p.x, p.z, bearingOf(Math.sin(yaw), Math.cos(yaw)), 'Real street view'); };
   $('#tStreet').onclick = streetHere;
   addEventListener('keydown', e => {
-    if (rvOpen) { if (e.code === 'Escape' || e.code === 'KeyF') closeStreet(); else if (e.code === 'KeyW' || e.code === 'ArrowUp') { e.preventDefault(); rvForward(); } return; }
+    if (rvOpen) { if (menuOpen || mapOpen || aboutOpen) return; const c = e.code; if (c === 'Escape' || c === 'KeyF') closeStreet(); else if (c === 'KeyW' || c === 'ArrowUp') { e.preventDefault(); rvStep(false); } else if (c === 'KeyS' || c === 'ArrowDown') { e.preventDefault(); rvStep(true); } else if (c === 'KeyA' || c === 'ArrowLeft') { e.preventDefault(); rvTurn(-25); } else if (c === 'KeyD' || c === 'ArrowRight') { e.preventDefault(); rvTurn(25); } return; }
     if (e.code === 'KeyF' && started && !menuOpen && !aboutOpen && !mapOpen && !e.repeat) streetHere();
   });
+  // real-mode module
+  // ---------- real mode: play inside Kakao Roadview with game markers on the real storefronts ----------
+  let rvPos = null, rvPan = 0, rvDecorated = false;
+  function rvDecorate(k) {
+    if (rvDecorated) return; rvDecorated = true;
+    const add = (x, z, el, alt, range) => { const [lat, lng] = toLL(x, z); const ov = new k.maps.CustomOverlay({position:new k.maps.LatLng(lat, lng), content:el, xAnchor:.5, yAnchor:1}); ov.setMap(rv); if (ov.setAltitude) ov.setAltitude(alt); if (ov.setRange) ov.setRange(range); };
+    for (const st of STORES) {
+      const el = document.createElement('button'); el.className = 'rvq'; el.style.setProperty('--c', st.col);
+      const b = document.createElement('b'), s = document.createElement('span'); b.textContent = st.ko; el.append(b, s); st.rvSpan = s; s.textContent = visited.has(st) ? 'Visited · open the menu' : 'Tap to step inside';
+      el.addEventListener('click', e => { e.stopPropagation(); openShop(st); }); add(st.x, st.z, el, 3.2, 160);
+    }
+    const stn = document.createElement('div'); stn.className = 'rvq'; stn.style.setProperty('--c', '#3ddc84'); stn.innerHTML = '<b>성수역 2호선</b><span>Seongsu Station · Line 2</span>'; add(30, -195, stn, 9, 220);
+    const questIds = new Set(STORES.map(s => 'n' + s.node));
+    for (const q of POIS) { if (questIds.has(q.id) || SKIP_SIGN.test(q.cat)) continue; const el = document.createElement('div'); el.className = 'rvp'; el.textContent = q.name; add(q.x, q.z, el, 2.6, 45); }
+  }
+  function rvStep(back) {
+    if (!rv || rvBusy) return; const vp = rv.getViewpoint(), p = rv.getPosition(); if (!p) return; rvBusy = true;
+    const r = (vp.pan + (back ? 180 : 0)) * Math.PI / 180, ahead = new kakao.maps.LatLng(p.getLat() + Math.cos(r) * 10 / KY, p.getLng() + Math.sin(r) * 10 / KX);
+    wantPan = vp.pan; SND.step(false);
+    rvc.getNearestPanoId(ahead, 14, id => { if (id === null || id === rv.getPanoId()) { rvBusy = false; rvMsg('No more photos that way. Turn and try again.'); setTimeout(() => rvMsg(''), 1500); return; } rv.setPanoId(id, ahead); });
+    setTimeout(() => { rvBusy = false; }, 2500);
+  }
+  const rvTurn = d => { if (!rv) return; const vp = rv.getViewpoint(); rv.setViewpoint({pan:(vp.pan + d + 360) % 360, tilt:vp.tilt, zoom:vp.zoom}); };
+  if (hasKakao) { $('#goReal').hidden = false; $('#goReal').onclick = () => { $('#go').click(); setTimeout(() => openStreet(SPAWN.x, SPAWN.z, 198, 'Real Seongsu · 연무장7길'), 150); }; }
   window.__street = st => { const dx = st.x - st.ex, dz = st.z - st.ez; openStreet(st.ex, st.ez, bearingOf(dx, dz), st.ko + ' · real storefront'); };
 
 
@@ -983,14 +1058,15 @@ async function main() {
     rg.attributes.position.needsUpdate = true; rain.position.set(p.x, 0, p.z);
     for (const r of ripples) if (r.visible) { r.life -= dt * 1.8; const s = 1 + (1 - r.life) * 1.6; r.scale.set(s, s, 1); r.material.opacity = Math.max(0, r.life) * .35; if (r.life <= 0) r.visible = false; }
 
-    updateGuide(p);
+    const mp = rvOpen && rvPos ? {x:rvPos[0], z:rvPos[1]} : p;
+    updateGuide(mp);
     nearSt = null; let bd = 3.3;
     for (const st of STORES) { st.ring.material.opacity = .55 + Math.sin(now * 3) * .25 * (visited.has(st) ? .3 : 1); const d = Math.hypot(p.x - st.ex, p.z - st.ez); if (d < bd) { bd = d; nearSt = st; } }
     if (nearSt && started && !menuOpen && !aboutOpen && !mapOpen && !rvOpen) { prompt.style.display = 'block'; prompt.style.setProperty('--c', nearSt.col); if (prompt.dataset.k !== nearSt.en) { prompt.dataset.k = nearSt.en; prompt.textContent = `Step inside ${nearSt.en}`; if (!coarse) prompt.append(Object.assign(document.createElement('kbd'), {textContent:'E'})); } }
     else prompt.style.display = 'none';
     if (nearSt !== lastNear) { if (nearSt && started) SND.near(); lastNear = nearSt; }
 
-    mg.drawImage(bg, 0, 0); mg.fillStyle = '#fff'; mg.fillRect(mx(p.x) - 2.5, mz(p.z) - 2.5, 5, 5);
+    mg.drawImage(bg, 0, 0); mg.fillStyle = '#fff'; mg.fillRect(mx(mp.x) - 2.5, mz(mp.z) - 2.5, 5, 5);
     if (target) { mg.strokeStyle = target.col; mg.lineWidth = 1.5; mg.strokeRect(mx(target.x) - 4, mz(target.z) - 4, 8, 8); }
     composer.render();
   }
