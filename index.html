@@ -1128,7 +1128,7 @@ async function main() {
     let best = null, bd = 1e9;
     for (const r of ROADS) for (let i = 0; i < r.pts.length - 1; i++) { const q = nearSeg(H.x, H.z, ...r.pts[i], ...r.pts[i + 1]), d = Math.hypot(q[0] - H.x, q[1] - H.z); if (d < bd && d < 45 && ((H.x - q[0]) * aimDir.x + (H.z - q[1]) * aimDir.z) > -1 && !blocked(q[0], q[1])) { bd = d; best = q; } }
     const from = best || [p.x, p.z];
-    let label = b.name || ''; let pd = 14; for (const q of POIS) { const d = Math.hypot(q.x - H.x, q.z - H.z); if (d < pd && !SKIP_SIGN.test(q.cat)) { pd = d; label = q.name; } }
+    let label = b.landmark ? STORES[LANDMARK_KIND.indexOf(b.landmark)].ko : b.name || ''; let pd = b.landmark ? 0 : 14; for (const q of POIS) { const d = Math.hypot(q.x - H.x, q.z - H.z); if (d < pd && !SKIP_SIGN.test(q.cat)) { pd = d; label = q.name; } }
     openStreet(from[0], from[1], bearingOf(H.x - from[0], H.z - from[1]), (label || 'This building') + ' · real view');
   }
   function poiStreet(q) { const sx = q.sx ?? q.x, sz = q.sz ?? q.z; openStreet(sx, sz, q.nx !== undefined ? bearingOf(-q.nx, -q.nz) : 0, q.name + ' · real storefront'); }
