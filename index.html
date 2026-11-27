@@ -84,6 +84,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .src a,.card a.t{color:var(--ink)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:#1d1f33;color:var(--ink);font:700 14px Figtree,sans-serif;text-decoration:none;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:progress}
 .btn.pri{background:var(--c,var(--amber));border-color:transparent;color:#140d06}
 .note{font-size:13px;color:var(--dim);margin-top:12px}
 #intro .card{width:min(500px,100%)}
@@ -98,7 +99,6 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (max-width:600px){#brand b{font-size:19px}#brand span{display:none}#tools{top:60px;max-width:calc(100vw - 196px)}#tools button{min-height:34px;padding:0 9px;font-size:12px}#tools .z{width:34px}#toast{top:auto;bottom:calc(30% + 60px)}#mini canvas{width:150px;height:124px}#quest{top:170px}#intro h1{font-size:38px}#prompt{bottom:30%}}
 @media (prefers-reduced-motion:reduce){#prompt{box-shadow:none}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -127,7 +127,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <div class="sub">Seongsu After Rain</div>
   <p>You come out of Seongsu Station on a wet night. Every street and building around you is traced from OpenStreetMap, and the four glowing doors are real places on Yeonmujang-gil and Seongsui-ro.</p>
   <ul><li>Visit any 3 of the 4 spots to finish tonight's run</li><li>Each one opens its menu in won, with where the price came from and when</li><li>Press F anywhere to see the real street photo of where you stand</li><li>Lost? Press M for the full map, tap a shop in the list to get an arrow, or R to jump back to the station</li></ul>
-  <button class="btn pri" id="go">Start walking</button>
+  <button class="btn pri" id="go" disabled>Loading the street…</button>
   <div class="note">Map data © OpenStreetMap contributors (ODbL). Prices change; check before you go.</div>
 </div></div>
 
@@ -153,7 +153,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <div id="err">This page needs WebGL. Try a recent Chrome, Safari or Firefox.</div>
 
 <script type="module">
-import * as THREE from 'three';
+let THREE = null;
+for (const u of ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js', 'https://unpkg.com/three@0.160.0/build/three.module.js', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js']) { try { THREE = await import(u); break; } catch {} }
+if (!THREE) { const e = document.querySelector('#err'); e.textContent = 'Could not load the 3D engine. Check your connection and refresh the page.'; e.style.display = 'grid'; document.querySelector('#go').textContent = 'Could not load'; throw new Error('three.js failed to load'); }
 {
 const $ = s => document.querySelector(s);
 const coarse = matchMedia('(pointer:coarse)').matches;
@@ -529,6 +531,7 @@ async function main() {
     const txt = `Seongsu After Rain 🌧\n${$('#dt').textContent}: ${[...visited].map(s => s.en).join(', ')}`;
     try { await navigator.clipboard.writeText(txt); $('#copied').textContent = 'Copied. Paste it anywhere.'; } catch { $('#copied').textContent = txt; }
   };
+  $('#go').disabled = false; $('#go').textContent = 'Start walking';
   $('#go').onclick = () => { $('#intro').classList.remove('on'); started = true; t0 = performance.now(); SND.init(); SND.apply(); };
   const tryEnter = () => { if (started && !menuOpen && !aboutOpen && !mapOpen && !rvOpen && nearSt) openShop(nearSt); };
   $('#prompt').onclick = tryEnter;
