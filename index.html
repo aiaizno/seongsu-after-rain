@@ -392,7 +392,7 @@ async function main() {
   const blocked = (x, z) => { const l = grid.get(key(Math.floor(x / GRID), Math.floor(z / GRID))); if (l) for (const b of l) if (inside(x, z, b.pts)) return true; return false; };
 
   // ---------- Line 2 viaduct and Seongsu Station ----------
-  const deckMat = new THREE.MeshStandardMaterial({color:0x3b3d48, roughness:.7}), pierMat = new THREE.MeshStandardMaterial({color:0x2e3039, roughness:.8});
+  const deckMat = new THREE.MeshStandardMaterial({color:0x3b3d48, roughness:.7, transparent:true, opacity:.42, depthWrite:false}), pierMat = new THREE.MeshStandardMaterial({color:0x2e3039, roughness:.8});
   const near = (x, z, m = 120) => x > BOUND.x0 - m && x < BOUND.x1 + m && z > BOUND.z0 - m && z < BOUND.z1 + m;
   for (const r of RAIL) {
     if (r.type !== 's') continue;
