@@ -934,7 +934,7 @@ async function main() {
   $('#svClose').onclick = () => { $('#sv').classList.remove('on'); aboutOpen = false; };
   $('#sv').addEventListener('click', e => { if (e.target.id === 'sv') $('#svClose').click(); });
   async function openStreet(x, z, pan, title) {
-    if (!started || rvOpen) return;
+    if (!started) return;
     const [lat, lng] = toLL(x, z);
     if (!hasKakao) { fallback(lat, lng, pan, title); return; }
     let k; try { k = await loadKakao(); } catch { fallback(lat, lng, pan, title); return; }
