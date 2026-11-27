@@ -45,7 +45,14 @@ body.rvmode #prompt,body.rvmode #stick{display:none!important}
 @media (max-width:700px){#rvBar small{display:none}}
 .rvq{display:grid;gap:2px;padding:8px 14px;border-radius:14px;border:2px solid var(--c);background:rgba(10,10,20,.86);color:#fff4e6;font:700 13px Figtree,sans-serif;text-align:center;cursor:pointer;box-shadow:0 0 18px -2px var(--c);white-space:nowrap}
 .rvq b{font:22px/1.1 "Black Han Sans",sans-serif;color:var(--c)}
-.rvp{padding:3px 8px;border-radius:8px;background:rgba(10,10,20,.72);color:#fff4e6;font:600 12px Figtree,"Black Han Sans",sans-serif;white-space:nowrap;pointer-events:none}
+.rvp{padding:3px 8px;border:0;border-radius:8px;background:rgba(10,10,20,.72);color:#fff4e6;font:600 12px Figtree,"Black Han Sans",sans-serif;white-space:nowrap;cursor:pointer}
+#rv.pip{display:block;inset:auto 14px 64px auto;width:min(420px,40vw);height:min(260px,32vh);border-radius:12px;overflow:hidden;border:1.5px solid #3ddc84;box-shadow:0 18px 40px -12px #000;z-index:3}
+#rv.pip #rvBar,#rv.pip #rvMsg{display:none}
+#rvPipHit{display:none}
+#rv.pip #rvPipHit{display:block;position:absolute;inset:0;z-index:4;cursor:zoom-in}
+#rvPipHit span{position:absolute;top:8px;right:8px;padding:4px 10px;border-radius:12px;background:rgba(10,12,24,.75);color:#fff;font:700 12px Figtree,sans-serif}
+#tools button[aria-pressed=false]#tPip{text-decoration:none}
+@media (pointer:coarse){#rv.pip{inset:auto 14px 22px auto;width:46vw;height:26vh}}
 #gArrow{display:inline-block;color:var(--c);font-size:18px;line-height:1;transition:transform .15s}
 #fade{position:fixed;inset:0;z-index:4;background:#05060e;opacity:0;pointer-events:none;transition:opacity .35s}
 #map .card{width:min(980px,100%);height:min(780px,calc(100% - 20px));display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:16px;--c:#3ddc84}
@@ -112,14 +119,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <body>
 <canvas id="c"></canvas>
 <div id="brand" class="hud glass"><b>성수, 비 온 뒤</b><span>Seongsu After Rain · real streets of Yeonmujang-gil</span></div>
-<div id="tools" class="hud glass"><button id="tSound" aria-pressed="true">Sound</button><button id="tMusic" aria-pressed="true">Music</button><button id="tLabels">All names</button><button id="tView">View</button><button id="tTime">Time</button><button id="tOut" class="z" aria-label="Zoom out">−</button><button id="tIn" class="z" aria-label="Zoom in">+</button><button id="tStreet">Street view</button><button id="tMap">Map</button><button id="tHome">Back to station</button><button id="info">Sources</button></div>
+<div id="tools" class="hud glass"><button id="tSound" aria-pressed="true">Sound</button><button id="tMusic" aria-pressed="true">Music</button><button id="tLabels">All names</button><button id="tView">View</button><button id="tTime">Time</button><button id="tOut" class="z" aria-label="Zoom out">−</button><button id="tIn" class="z" aria-label="Zoom in">+</button><button id="tStreet">Real view (F)</button><button id="tPip" aria-pressed="false">Live photos (G)</button><button id="tMap">Map</button><button id="tHome">Back to station</button><button id="info">Sources</button></div>
 <div id="mini" class="hud glass"><canvas id="mm" width="216" height="179"></canvas><small>N ↑ · © OpenStreetMap</small></div>
 <div id="quest" class="hud glass"><h2>Tonight's food run · <em id="qn">0/3</em></h2><ul id="ql"></ul></div>
-<div id="hint" class="hud glass">WASD walk · drag or Q/C turn · E enter · F street view · T time · M map · R station · V view</div>
+<div id="hint" class="hud glass">WASD walk · drag/Q/C turn · E enter · F real photo of what you face · G live photos · T time · M map · R station</div>
 <div id="guide" class="hud glass"><i></i><span id="gArrow" aria-hidden="true">↑</span><span id="gName"></span><b id="gDist"></b><button id="gClear">Stop guiding</button></div>
 <div id="toast" class="hud glass" role="status" aria-live="polite"></div>
 <div id="fade"></div>
-<div id="rv"><div id="rvPano"></div>
+<div id="rv"><div id="rvPano"></div><div id="rvPipHit"><span>Real photos · click to enlarge</span></div>
   <div id="rvBar" class="glass"><b id="rvTitle">Real street view</b><small>W/S walk · A/D turn · tap a glowing tag</small><button id="rvFwd">Walk forward</button><button id="rvBack" class="pri">Back to the game</button></div>
   <div id="rvMsg" class="glass"></div>
 </div>
@@ -135,7 +142,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <h1>성수, 비 온 뒤</h1>
   <div class="sub">Seongsu After Rain</div>
   <p>You come out of Seongsu Station just after the rain. Every street and building around you is traced from OpenStreetMap, and the four glowing doors are real places on Yeonmujang-gil and Seongsui-ro.</p>
-  <ul><li>Visit any 3 of the 4 spots to finish tonight's run</li><li>Each one opens its menu in won, with where the price came from and when</li><li>Press F anywhere to swap to the real street photos of where you stand, with the shops tagged</li><li>Lost? Press M for the full map, tap a shop in the list to get an arrow, or R to jump back to the station</li></ul>
+  <ul><li>Visit any 3 of the 4 spots to finish tonight's run</li><li>Each one opens its menu in won, with where the price came from and when</li><li>F shows the real photo of the building you are facing; G keeps a live photo window following you</li><li>Every real business on the street has its sign; walk up to one and press E</li><li>Lost? Press M for the full map, tap a shop in the list to get an arrow, or R to jump back to the station</li></ul>
   <div class="links" style="margin-top:0"><button class="btn pri" id="go" disabled>Loading the street…</button><button class="btn" id="goReal" hidden>Walk the real street (photos)</button></div>
   <div class="note">Map data © OpenStreetMap contributors (ODbL). Prices change; check before you go.</div>
 </div></div>
@@ -477,7 +484,7 @@ async function main() {
   const buildings = [], GRID = 16, grid = new Map(), props = [];
   const key = (i, j) => i + ',' + j;
   const PLAT = [30, -195];
-  for (const b of BUILD) {
+  const addBuilding = b => {
     const station = inside(PLAT[0], PLAT[1], b.pts);
     const hgt = station ? 7 : b.height, roof = pick(ROOFS), meshes = [];
     const kind = b.height >= 27 ? 'glass' : (b.area > 900 && b.height <= 14) ? 'factory' : rnd() < .58 ? 'brick' : 'plaster';
@@ -501,7 +508,8 @@ async function main() {
       const [t, asp] = labelTex(b.name, '#e9e3ff'); const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t, toneMapped:false, transparent:true, opacity:.85})); bLabels.push(sp);
       sp.scale.set(1.3 * asp, 1.3, 1); sp.position.set(o.cx, Math.min(hgt, 30) + 1.6, o.cz); scene.add(sp);
     }
-  }
+  };
+  for (const b of BUILD) addBuilding(b);
   const setFade = (b, on) => { b.faded = on; b.meshes.forEach((m, i) => { m.material = on ? b.normal[i].map(fadeOf) : b.normal[i]; m.castShadow = !on; }); };
   { // rooftop water tanks (the blue ones on Seoul roofs) and AC units
     const dummy = new THREE.Object3D();
@@ -518,9 +526,29 @@ async function main() {
       for (let gi = Math.floor((Math.min(ax, bx) - hw) / GRID); gi <= Math.floor((Math.max(ax, bx) + hw) / GRID); gi++) for (let gj = Math.floor((Math.min(az, bz) - hw) / GRID); gj <= Math.floor((Math.max(az, bz) + hw) / GRID); gj++) { const k = key(gi, gj); if (!rgrid.has(k)) rgrid.set(k, []); rgrid.get(k).push(seg); } } }
   const onRoad = (x, z) => { const l = rgrid.get(key(Math.floor(x / GRID), Math.floor(z / GRID))); if (l) for (const [ax, az, bx, bz, hw] of l) { const q = nearSeg(x, z, ax, az, bx, bz); if (Math.hypot(q[0] - x, q[1] - z) < hw) return true; } return false; };
   const blocked = (x, z) => { const l = grid.get(key(Math.floor(x / GRID), Math.floor(z / GRID))); if (l) for (const b of l) if (inside(x, z, b.pts)) return true; return false; };
+  const roadDist = (x, z) => { let m = 99; for (let i = Math.floor(x / GRID) - 1; i <= Math.floor(x / GRID) + 1; i++) for (let j = Math.floor(z / GRID) - 1; j <= Math.floor(z / GRID) + 1; j++) { const l = rgrid.get(key(i, j)); if (l) for (const [ax, az, bx, bz] of l) { const q = nearSeg(x, z, ax, az, bx, bz); m = Math.min(m, Math.hypot(q[0] - x, q[1] - z)); } } return m; };
+  // Street frontage OSM has no footprint for (Seongsu has almost no empty lots): fill with estimated 2-5 storey blocks.
+  const clearOfRoads = (x, z) => { for (let i = Math.floor(x / GRID) - 1; i <= Math.floor(x / GRID) + 1; i++) for (let j = Math.floor(z / GRID) - 1; j <= Math.floor(z / GRID) + 1; j++) { const l = rgrid.get(key(i, j)); if (l) for (const [ax, az, bx, bz, hw] of l) { const q = nearSeg(x, z, ax, az, bx, bz); if (Math.hypot(q[0] - x, q[1] - z) < hw / .85 + .9) return false; } } return true; };
+  const nearBuilding = (x, z, m) => { for (let i = Math.floor((x - m) / GRID); i <= Math.floor((x + m) / GRID); i++) for (let j = Math.floor((z - m) / GRID); j <= Math.floor((z + m) / GRID); j++) { const l = grid.get(key(i, j)); if (l) for (const b of l) { if (inside(x, z, b.pts)) return true; const n = b.pts.length; for (let k = 0; k < n; k++) { const q = nearSeg(x, z, ...b.pts[k], ...b.pts[(k + 1) % n]); if (Math.hypot(q[0] - x, q[1] - z) < m) return true; } } } return false; };
+  let filled = 0;
+  for (const r of ROADS) {
+    if (!'RTSV'.includes(r.type)) continue; const W2 = WIDTH[r.type] / 2;
+    for (let i = 0; i < r.pts.length - 1; i++) {
+      const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1], L = Math.hypot(bx - ax, bz - az); if (L < 12) continue;
+      const ux = (bx - ax) / L, uz = (bz - az) / L;
+      for (const sd of [1, -1]) for (let d = 5; d < L - 4; d += 8) {
+        const nx = -uz * sd, nz = ux * sd, fx = ax + ux * d + nx * (W2 + 2), fz = az + uz * d + nz * (W2 + 2), wd = 3.7, dp = R(8, 12);
+        const corners = [[fx - ux * wd, fz - uz * wd], [fx + ux * wd, fz + uz * wd], [fx + ux * wd + nx * dp, fz + uz * wd + nz * dp], [fx - ux * wd + nx * dp, fz - uz * wd + nz * dp]];
+        if (corners.some(([x, z]) => x < BOUND.x0 + 5 || x > BOUND.x1 - 5 || z < BOUND.z0 + 5 || z > BOUND.z1 - 5) || Math.hypot(fx + 292, fz + 233) < 45) continue;
+        let ok = true;
+        for (let a = 0; a <= 4 && ok; a++) for (let c = 0; c <= 4 && ok; c++) { const x = fx + ux * wd * (a / 2 - 1) + nx * dp * c / 4, z = fz + uz * wd * (a / 2 - 1) + nz * dp * c / 4; if (!clearOfRoads(x, z) || nearBuilding(x, z, .6)) ok = false; }
+        if (!ok) continue;
+        addBuilding({pts:corners, name:'', height:pick([2, 2, 3, 3, 3, 4, 4, 5]) * 3.3, src:'fill', area:wd * 2 * dp}); filled++;
+      }
+    }
+  }
   // ---------- real business signs (OpenStreetMap names, placed on the facade nearest each business) ----------
   const POIS = OSM_POI.split(';').map(s => { const [name, en, cat, x, z, id] = s.split('|'); return {name, en, cat, x:+x, z:+z, id}; });
-  const roadDist = (x, z) => { let m = 99; for (let i = Math.floor(x / GRID) - 1; i <= Math.floor(x / GRID) + 1; i++) for (let j = Math.floor(z / GRID) - 1; j <= Math.floor(z / GRID) + 1; j++) { const l = rgrid.get(key(i, j)); if (l) for (const [ax, az, bx, bz] of l) { const q = nearSeg(x, z, ax, az, bx, bz); m = Math.min(m, Math.hypot(q[0] - x, q[1] - z)); } } return m; };
   const signStyle = c => c === 'cafe' || c === 'shop:coffee' ? pick([['#f3efe6', '#2a1f18'], ['#1f3a2e', '#f3efe6']]) : c === 'restaurant' || c === 'fast_food' ? [pick(['#7a2e22', '#1f3a2e', '#2b2b2e', '#8a5a1e', '#f2ead8']), '#fff4e0'] : c === 'pub' || c === 'bar' || c === 'karaoke_box' ? ['#151517', '#ffcf6a'] : c === 'shop:convenience' ? ['#ffffff', '#1d4f9c'] : c.includes('bakery') ? ['#e9d8b4', '#5a3a20'] : /beauty|cosmetic|perfum|jewel|accessor/.test(c) ? ['#f6dfe4', '#7a2e4a'] : ['#e8e6e0', '#222'];
   function realSignTex(txt, [bg, fg]) {
     const [m, mg] = cv(4, 4); mg.font = '44px "Black Han Sans", sans-serif'; const w = Math.min(760, Math.ceil(mg.measureText(txt).width) + 44);
@@ -528,7 +556,7 @@ async function main() {
     g.fillStyle = bg === '#f2ead8' ? '#3a2a1e' : fg; g.font = '44px "Black Han Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, 35, w - 24);
     return [tex(c), w / 64];
   }
-  const signMats = [], signsOn = new Map(), SKIP_SIGN = /bicycle_rental|leisure:park|tourism:attraction/;
+  const dress = [], signMats = [], signsOn = new Map(), SKIP_SIGN = /bicycle_rental|leisure:park|tourism:attraction/;
   for (const q of POIS) {
     if (SKIP_SIGN.test(q.cat)) continue;
     let best = null, bs = 1e9;
@@ -553,9 +581,25 @@ async function main() {
     list.push([px, pz, y]); signsOn.set(b, list);
     const mat = new THREE.MeshStandardMaterial({map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:1, roughness:.6}); signMats.push(mat);
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); sign.position.set(px + nx * .14, y, pz + nz * .14); sign.rotation.y = Math.atan2(nx, nz); scene.add(sign);
-    q.sx = px + nx * 1.2; q.sz = pz + nz * 1.2;
+    q.sx = px + nx * 1.2; q.sz = pz + nz * 1.2; q.nx = nx; q.nz = nz;
+    if (/restaurant|cafe|coffee|bakery|pub|bar|fast_food/.test(q.cat) && y < 4) dress.push([px, pz, nx, nz, w, y, q.cat]);
   }
 
+
+  { // awnings, menu boards and a lamp over each real food place's door
+    const dm = new THREE.Object3D(), cc = new THREE.Color();
+    const awn = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .07, 1.1), new THREE.MeshStandardMaterial({roughness:.7}), dress.length);
+    const board = new THREE.InstancedMesh(new THREE.BoxGeometry(.6, .95, .07), new THREE.MeshStandardMaterial({color:0x1d1d1f, roughness:.5}), dress.length);
+    const lampG = new THREE.InstancedMesh(new THREE.SphereGeometry(.13, 8, 6), new THREE.MeshBasicMaterial({color:0xffd9a0}), dress.length);
+    dress.forEach(([x, z, nx, nz, w, y, cat], i) => {
+      const ry = Math.atan2(nx, nz);
+      dm.position.set(x + nx * .55, y - .62, z + nz * .55); dm.rotation.set(.32, ry, 0, 'YXZ'); dm.scale.set(Math.min(w + .4, 6), 1, 1); dm.updateMatrix(); awn.setMatrixAt(i, dm.matrix);
+      awn.setColorAt(i, cc.set(/cafe|coffee|bakery/.test(cat) ? pick([0x2f5a3f, 0xe9e1cf, 0x1f3a5c]) : /pub|bar/.test(cat) ? 0x1a1a1c : pick([0x8a1f1a, 0x2b2b2e, 0x7a4a1e, 0x1f3a2e])));
+      dm.position.set(x + nx * 1.6 + nz * (w / 2 + .3), .5, z + nz * 1.6 - nx * (w / 2 + .3)); dm.rotation.set(-.12, ry, 0, 'YXZ'); dm.scale.set(1, 1, 1); dm.updateMatrix(); board.setMatrixAt(i, rnd() < .6 ? dm.matrix : new THREE.Matrix4().makeScale(0, 0, 0));
+      dm.position.set(x + nx * .35, y - .95, z + nz * .35); dm.rotation.set(0, 0, 0); dm.updateMatrix(); lampG.setMatrixAt(i, dm.matrix);
+    });
+    awn.castShadow = true; scene.add(awn, board, lampG);
+  }
 
   // ---------- Line 2 viaduct and Seongsu Station ----------
   const deckMat = new THREE.MeshStandardMaterial({color:0x9a9c9f, roughness:.8, transparent:true, opacity:.55, depthWrite:false}), pierMat = new THREE.MeshStandardMaterial({color:0x8d8f93, roughness:.85});
@@ -692,6 +736,62 @@ async function main() {
     const l = new THREE.PointLight(col, 120, 22, 2); l.position.set(st.ex, 2.8, st.ez); scene.add(l);
   }
 
+  // ---------- the four quest buildings, redrawn by hand after looking at their real storefronts ----------
+  // (drawn, not copied: Kakao's terms do not allow reusing Roadview imagery as textures)
+  function landmarkTex(kind, H) {
+    const W = 512, PM = 32, Hp = Math.ceil(H * PM), [c, g] = cv(W, Hp), [e, ge] = cv(W, Hp), Y = m => Hp - m * PM;
+    ge.fillStyle = '#000'; ge.fillRect(0, 0, W, Hp);
+    const txt = (s, x, y, size, col, font = 'Black Han Sans', w) => { g.font = `${size}px "${font}", sans-serif`; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y, w); };
+    const glowRect = (x, y, w, h, col, a = .9) => { ge.globalAlpha = a; ge.fillStyle = col; ge.fillRect(x, y, w, h); ge.globalAlpha = 1; };
+    const win = (x, y, w, h, frame, lit) => { g.fillStyle = frame; g.fillRect(x - 3, y - 3, w + 6, h + 6); glassGrad(g, x, y, w, h, '#26313c', '#566a7e'); g.fillStyle = frame; for (let i = 1; i < 3; i++) g.fillRect(x + w * i / 3 - 1, y, 3, h); if (lit) glowRect(x, y, w, h, '#ffdcaa', R(.5, .9)); };
+    if (kind === 'somunnan') {
+      g.fillStyle = '#cdc6ba'; g.fillRect(0, 0, W, Hp);
+      g.strokeStyle = 'rgba(90,80,70,.25)'; g.lineWidth = 1; for (let y = 0; y < Hp; y += 12) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } for (let x = 0; x < W; x += 24) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, Hp); g.stroke(); }
+      for (let f = 2; Y(3.6 + (f - 1) * 3.3) > 0; f++) { const base = 3.6 + (f - 2) * 3.3; for (let x = 24; x < W - 40; x += 96) win(x, Y(base + 2.8), 72, 64, '#1d1e22', rnd() < .5); if (f === 2) { g.fillStyle = '#3a3b40'; g.fillRect(0, Y(base + 1.05), W, 6); for (let x = 0; x < W; x += 10) g.fillRect(x, Y(base + 1.05), 2, 30); for (let x = 40; x < W; x += 120) { g.fillStyle = '#2f5a30'; g.beginPath(); g.arc(x, Y(base + 1.25), 14, 0, 7); g.fill(); } } }
+      g.fillStyle = '#1b2440'; g.fillRect(0, Y(3.6), W, 28); glowRect(0, Y(3.6), W, 28, '#2a3a70', .25);
+      txt('소문난성수감자탕', 330, Y(3.6) + 15, 22, '#ffffff', 'Black Han Sans', 220); txt('부동산', 110, Y(3.6) + 15, 20, '#ff5a4a');
+      glowRect(230, Y(3.6) + 3, 200, 22, '#ffffff', .7);
+      g.fillStyle = '#8a1f1a'; g.fillRect(14, Y(3.4), 26, 92); g.font = '18px "Black Han Sans", sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; ['소', '문', '난', '감'].forEach((ch, i) => g.fillText(ch, 27, Y(3.4) + 18 + i * 21)); glowRect(14, Y(3.4), 26, 92, '#ff6a50', .8);
+      g.fillStyle = '#e9c43a'; g.fillRect(300, Y(2.75), 150, 22); txt('감자탕 본관', 375, Y(2.75) + 11, 17, '#2a1a10'); glowRect(300, Y(2.75), 150, 22, '#ffd66a', .7);
+      g.fillStyle = '#2b2b2e'; g.fillRect(60, Y(2.2), 200, 70); glassGrad(g, 66, Y(2.2) + 4, 188, 62, '#5a4636', '#7d634b'); glowRect(66, Y(2.2) + 4, 188, 62, '#ffc785', .85);
+      g.fillStyle = '#9aa0a6'; g.fillRect(300, Y(2.2), 160, 70); glassGrad(g, 306, Y(2.2) + 4, 148, 62, '#4b4239', '#6e5b47'); glowRect(306, Y(2.2) + 4, 148, 62, '#ffd7a0', .8);
+    } else if (kind === 'jayeondo') {
+      for (let y = 0; y < Hp; y += 20) for (let x = (y / 20 % 2) * 20; x < W; x += 40) { g.fillStyle = `hsl(40,${R(2, 5)}%,${R(68, 76)}%)`; g.fillRect(x, y, 39, 19); }
+      for (let f = 0; Y(6.8 + f * 3.3 + 2.4) > 0; f++) for (let x = 30; x < W - 50; x += 110) win(x, Y(6.8 + f * 3.3 + 2.4), 64, 58, '#8e9298', rnd() < .4);
+      g.fillStyle = '#1f3b2a'; g.fillRect(0, Y(6.6), W, (6.6 - 3.8) * PM); for (let i = 0; i < 160; i++) { g.fillStyle = `hsla(${R(80, 140)},${R(25, 45)}%,${R(18, 38)}%,.8)`; g.beginPath(); g.arc(R(0, W), R(Y(6.6), Y(3.8)), R(4, 14), 0, 7); g.fill(); }
+      g.fillStyle = '#d9d4c7'; g.fillRect(0, Y(3.8), W, 6);
+      g.fillStyle = '#163024'; g.fillRect(24, Y(3.55), 200, 30); txt('자연도소금빵 in 성수', 124, Y(3.55) + 15, 19, '#f6efe0', 'Black Han Sans', 188); glowRect(24, Y(3.55), 200, 30, '#fff1d2', .55);
+      g.fillStyle = '#1f3b2a'; g.fillRect(30, Y(2.6), 170, 84); glassGrad(g, 36, Y(2.6) + 4, 158, 78, '#5d4a35', '#87694a'); glowRect(36, Y(2.6) + 4, 158, 78, '#ffcf8a', .9);
+      for (let i = 0; i < 6; i++) { g.fillStyle = '#3d6b35'; g.beginPath(); g.arc(R(210, 250), Y(R(.4, 1.6)), R(8, 16), 0, 7); g.fill(); }
+      g.fillStyle = '#f4f2ee'; g.fillRect(280, Y(3.55), 190, 30); txt('noirmood', 375, Y(3.55) + 15, 20, '#111', 'Figtree', 170);
+      g.fillStyle = '#0f0f10'; g.fillRect(280, Y(2.6), 190, 84); glassGrad(g, 286, Y(2.6) + 4, 178, 78, '#2a2a2c', '#4a4a4e'); glowRect(286, Y(2.6) + 4, 178, 78, '#fff6e6', .35);
+    } else if (kind === 'brewery') {
+      g.fillStyle = '#3a3d42'; g.fillRect(0, 0, W, Y(4.4)); for (let f = 0; Y(4.4 + f * 3.3 + 2.5) > 0; f++) { const y = Y(4.4 + f * 3.3 + 2.6); g.fillStyle = '#23272c'; g.fillRect(0, y - 6, W, 2.9 * PM + 6); glassGrad(g, 0, y, W, 2.5 * PM, '#2d3a46', '#5b7184'); g.fillStyle = '#16191d'; for (let x = 0; x < W; x += 48) g.fillRect(x, y, 4, 2.5 * PM); for (let x = 0; x < W; x += 48) if (rnd() < .45) glowRect(x + 4, y, 44, 2.5 * PM, '#ffe2b8', R(.35, .7)); }
+      for (let y = Y(4.4); y < Hp; y += 24) for (let x = 0; x < W; x += 64) { g.fillStyle = `hsl(42,${R(6, 12)}%,${R(70, 80)}%)`; g.fillRect(x + 1, y + 1, 62, 22); }
+      for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(60,50,40,.1)'; g.fillRect(R(0, W), Y(4.4), R(2, 5), R(20, 120)); }
+      for (let x = 20; x < W; x += 128) { g.fillStyle = '#121315'; g.fillRect(x, Y(3.6), 100, 3.2 * PM); glassGrad(g, x + 4, Y(3.6) + 4, 92, 3.2 * PM - 8, '#3c3a36', '#625e56'); g.fillStyle = '#d8b13a'; g.fillRect(x + 4, Y(.5), 92, .45 * PM); glowRect(x + 4, Y(3.6) + 4, 92, 3.2 * PM - 8, '#ffe6b8', .75); }
+      g.fillStyle = '#121315'; g.fillRect(150, Y(4.2), 212, 18); txt('SEOUL BREWERY · 서울브루어리', 256, Y(4.2) + 9, 14, '#36e0ff', 'Figtree', 204); glowRect(150, Y(4.2), 212, 18, '#7fe9ff', .6);
+    } else {
+      for (let y = 0; y < Hp; y += 6) for (let x = (y / 6 % 2) ? -6 : 0; x < W; x += 12) { g.fillStyle = `hsl(${R(6, 14)},${R(42, 56)}%,${R(25, 36)}%)`; g.fillRect(x + 1, y + 1, 10, 4.5); }
+      g.fillStyle = '#a9a39a'; g.fillRect(0, Y(5.6), W, 1.1 * PM); for (let i = 0; i < 50; i++) { g.fillStyle = 'rgba(40,35,30,.18)'; g.fillRect(R(0, W), Y(5.6), R(2, 8), R(10, 40)); }
+      g.fillStyle = '#17181a'; g.fillRect(140, Y(4.4), 230, 4.4 * PM); g.fillStyle = '#3a2e24'; for (let x = 150; x < 360; x += 14) g.fillRect(x, Y(4.2), 10, 4.0 * PM); glowRect(160, Y(3.2), 190, 3.0 * PM, '#ffcf9a', .55);
+      g.fillStyle = '#1d1d1f'; g.fillRect(30, Y(3.2), 90, 3.2 * PM); glassGrad(g, 34, Y(3.2) + 4, 82, 3.2 * PM - 8, '#333', '#555'); glowRect(34, Y(3.2) + 4, 82, 3.2 * PM - 8, '#ffe0b0', .4);
+      g.fillStyle = '#f2efe8'; g.fillRect(392, Y(2.4), 64, 2.0 * PM); txt('DAELIM', 424, Y(2.4) + 22, 12, '#111', 'Figtree'); txt('CHANGGO', 424, Y(2.4) + 38, 11, '#111', 'Figtree'); txt('대림창고', 424, Y(2.4) + 54, 13, '#111');
+      g.fillStyle = '#e9e5dc'; g.fillRect(160, Y(5.3), 190, 22); txt('대림창고 DAELIM CHANGGO', 255, Y(5.3) + 11, 14, '#1d1d1f', 'Figtree', 180); glowRect(160, Y(5.3), 190, 22, '#fff4e0', .5);
+    }
+    return [rep(tex(c), 1 / 16, 1 / H), rep(tex(e), 1 / 16, 1 / H)];
+  }
+  const LANDMARK_KIND = ['somunnan', 'jayeondo', 'brewery', 'daelim'];
+  STORES.forEach((st, i) => {
+    let lb = null, ld = 6; for (const b of buildings) { if (!b.solid) continue; const n = b.pts.length; for (let k = 0; k < n; k++) { const q = nearSeg(st.ex, st.ez, ...b.pts[k], ...b.pts[(k + 1) % n]), d = Math.hypot(q[0] - st.ex, q[1] - st.ez); if (d < ld) { ld = d; lb = b; } } }
+    if (!lb) return;
+    const H = Math.max(lb.height, LANDMARK_KIND[i] === 'daelim' ? 8 : 7), [map, em] = landmarkTex(LANDMARK_KIND[i], H);
+    const mat = new THREE.MeshStandardMaterial({map, emissive:0xffffff, emissiveMap:em, emissiveIntensity:1, roughness:.85}); shopMats.push(mat);
+    for (const m of lb.meshes) scene.remove(m);
+    const mesh = new THREE.Mesh(extr(lb.pts, H), [pick(ROOFS), mat]); mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
+    lb.meshes = [mesh]; lb.normal = [mesh.material]; lb.height = H; lb.box = new THREE.Box3().setFromObject(mesh).expandByScalar(.2); lb.landmark = LANDMARK_KIND[i];
+  });
+
   // ---------- player ----------
   const player = new THREE.Group();
   const M = c => new THREE.MeshStandardMaterial({color:c, roughness:.7});
@@ -751,10 +851,12 @@ async function main() {
     $('#menu').classList.remove('on'); menuOpen = false;
     if (visited.size >= 3 && !doneShown) { doneShown = true; SND.done(); const s = Math.round((performance.now() - t0) / 1000); $('#dt').textContent = `3 spots in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; $('#done').classList.add('on'); }
   }
-  const real = buildings.filter(b => b.src !== 'est').length;
+  const real = buildings.filter(b => b.src !== 'est' && b.src !== 'fill').length;
   const about = [
     'Map: OpenStreetMap API 0.6, area 37.5395–37.5460 N, 127.0500–127.0615 E, downloaded 27 Nov 2026 16:09 UTC. Overpass (overpass-api.de) was refusing requests at the time, so the same OSM data was taken straight from the main API.',
-    `${buildings.length} building footprints and ${ROADS.length} street and path lines in the playable area. ${real} buildings carry a real height or floor count in OSM; the other ${buildings.length - real} have none, so their height is estimated from footprint size (2–5 floors).`,
+    `${buildings.length - filled} building footprints and ${ROADS.length} street and path lines in the playable area. ${real} buildings carry a real height or floor count in OSM; the other ${buildings.length - filled - real} have none, so their height is estimated from footprint size (2–5 floors).`,
+    `${filled} street-front blocks have no footprint in OSM; they are filled with estimated 2–5 storey buildings so the street reads as it does in person.`,
+    'The four quest buildings are drawn by hand after looking at their real storefronts in Kakao Roadview. Real business signs use OpenStreetMap names and positions.',
     'Shop positions are each shop’s own OSM node. Menu prices list their source and date on each shop card.',
     'Map data © OpenStreetMap contributors, available under the Open Database Licence.'
   ];
@@ -771,7 +873,8 @@ async function main() {
   };
   $('#go').disabled = false; $('#go').textContent = 'Start walking';
   $('#go').onclick = () => { $('#intro').classList.remove('on'); started = true; t0 = performance.now(); SND.init(); SND.apply(); };
-  const tryEnter = () => { if (started && !menuOpen && !aboutOpen && !mapOpen && !rvOpen && nearSt) openShop(nearSt); };
+  let nearPoi = null;
+  const tryEnter = () => { if (!started || menuOpen || aboutOpen || mapOpen || rvOpen) return; if (nearSt) openShop(nearSt); else if (nearPoi) openPoi(nearPoi); };
   $('#prompt').onclick = tryEnter;
 
   const keys = {};
@@ -791,7 +894,7 @@ async function main() {
   const SPAWN = {x:-58, z:-204};
   const VIEWS = [['Top-down', new THREE.Vector3(0, 62, 19)], ['Angled', new THREE.Vector3(0, 26, 34)], ['Street', new THREE.Vector3(0, 7, 13)]];
   const LABEL_MODES = ['All names', 'Streets only', 'Names off'];
-  let camYaw = 0; const offV = new THREE.Vector3();
+  let camYaw = 0; const offV = new THREE.Vector3(); if (window.__g) window.__g.cam = v => { camYaw = v; };
   const camOffset = () => { const v = VIEWS[set.view][1], s = camDist(); return offV.set(Math.sin(camYaw) * v.z * s, v.y * s, Math.cos(camYaw) * v.z * s); };
   let set = {sfx:true, music:true, labels:0, view:1, zoom:1, time:1};
   try { Object.assign(set, JSON.parse(localStorage.getItem('seongsu-after-rain-2') || '{}')); } catch {}
@@ -907,13 +1010,13 @@ async function main() {
   });
   $('#tools').addEventListener('click', e => e.target.closest('button')?.blur());
   applyTime(set.time); syncUI();
-  // ---------- real street view (Kakao Roadview, or a link out when no key is set) ----------
+  // ---------- real street view: Kakao Roadview as a full real mode (F) or a live window that follows you (G) ----------
   const KAKAO_KEY = 'aa78efb2da462d65a6e1cc6e6fe29c79';
   const hasKakao = /^[0-9a-f]{32}$/i.test(KAKAO_KEY);
   const LAT0 = 37.54275, LON0 = 127.05575, KY = 110950, KX = 111320 * Math.cos(LAT0 * Math.PI / 180);
   const toLL = (x, z) => [LAT0 - z / KY, LON0 + x / KX], toXZ = (lat, lng) => [(lng - LON0) * KX, -(lat - LAT0) * KY];
   const bearingOf = (dx, dz) => ((Math.atan2(dx, -dz) * 180 / Math.PI) + 360) % 360;
-  let rvOpen = false, rv = null, rvc = null, kakaoP = null, wantPan = 0, rvBusy = false;
+  let rvOpen = false, pipOn = false, rv = null, rvc = null, K = null, kakaoP = null, wantPan = 0, rvBusy = false, rvPos = null, rvPan = 0, rvDecorated = false, pipAt = null, pipPan = -1;
   const rvMsg = t => { $('#rvMsg').textContent = t; $('#rvMsg').style.display = t ? 'block' : 'none'; };
   function loadKakao() {
     if (kakaoP) return kakaoP;
@@ -933,68 +1036,123 @@ async function main() {
   }
   $('#svClose').onclick = () => { $('#sv').classList.remove('on'); aboutOpen = false; };
   $('#sv').addEventListener('click', e => { if (e.target.id === 'sv') $('#svClose').click(); });
+  function layout() {
+    const el = $('#rv'); el.classList.toggle('on', rvOpen); el.classList.toggle('pip', !rvOpen && pipOn); document.body.classList.toggle('rvmode', rvOpen);
+    $('#tPip').setAttribute('aria-pressed', pipOn); if (rv) setTimeout(() => rv.relayout(), 40);
+  }
+  function updateTags() {
+    if (!rvPos) return;
+    for (const st of STORES) if (st.rvSpan) { const d = Math.hypot(rvPos[0] - st.x, rvPos[1] - st.z); st.rvSpan.textContent = (d < 25 ? 'Right here' : Math.round(d) + ' m away') + (visited.has(st) ? ' · visited' : ' · tap to step inside'); }
+  }
+  function ensureRv() {
+    if (rv) return;
+    rv = new K.maps.Roadview($('#rvPano')); rvc = new K.maps.RoadviewClient();
+    const face = () => { rv.setViewpoint({pan:wantPan, tilt:0, zoom:0}); rvMsg(''); rvBusy = false; };
+    K.maps.event.addListener(rv, 'init', () => { face(); rvDecorate(); });
+    K.maps.event.addListener(rv, 'panoid_changed', () => setTimeout(face, 60));
+    K.maps.event.addListener(rv, 'position_changed', () => { const q = rv.getPosition(); if (q) { rvPos = toXZ(q.getLat(), q.getLng()); updateTags(); } });
+    K.maps.event.addListener(rv, 'viewpoint_changed', () => { rvPan = rv.getViewpoint().pan; });
+  }
+  function goPano(x, z, pan, radius, onNone) {
+    const [lat, lng] = toLL(x, z), ll = new K.maps.LatLng(lat, lng); wantPan = pan;
+    rvc.getNearestPanoId(ll, radius, id => {
+      if (id === null) { onNone && onNone(); return; }
+      if (id === rv.getPanoId()) { rv.setViewpoint({pan, tilt:0, zoom:0}); rvMsg(''); return; }
+      rv.setPanoId(id, ll);
+    });
+  }
   async function openStreet(x, z, pan, title) {
     if (!started) return;
     const [lat, lng] = toLL(x, z);
     if (!hasKakao) { fallback(lat, lng, pan, title); return; }
-    let k; try { k = await loadKakao(); } catch { fallback(lat, lng, pan, title); return; }
-    rvOpen = true; document.body.classList.add('rvmode'); $('#rv').classList.add('on'); $('#rvTitle').textContent = title; rvMsg('Loading the real street…'); SND.whoosh();
-    if (!rv) {
-      rv = new k.maps.Roadview($('#rvPano')); rvc = new k.maps.RoadviewClient();
-      const face = () => { rv.setViewpoint({pan:wantPan, tilt:0, zoom:0}); rvMsg(''); rvBusy = false; };
-      k.maps.event.addListener(rv, 'init', face); k.maps.event.addListener(rv, 'panoid_changed', () => setTimeout(face, 60));
-      k.maps.event.addListener(rv, 'init', () => rvDecorate(k));
-      k.maps.event.addListener(rv, 'position_changed', () => { const q = rv.getPosition(); if (q) rvPos = toXZ(q.getLat(), q.getLng()); });
-      k.maps.event.addListener(rv, 'viewpoint_changed', () => { rvPan = rv.getViewpoint().pan; });
-    } else rv.relayout();
-    wantPan = pan;
-    rvc.getNearestPanoId(new k.maps.LatLng(lat, lng), 60, id => { if (id === null) { rvMsg('No street photo within 60 m of this spot. Try another street.'); return; } rv.setPanoId(id, new k.maps.LatLng(lat, lng)); });
-  }
-  function rvForward() {
-    if (!rv || rvBusy) return; const vp = rv.getViewpoint(), p = rv.getPosition(); if (!p) return; rvBusy = true;
-    const r = vp.pan * Math.PI / 180, ahead = new kakao.maps.LatLng(p.getLat() + Math.cos(r) * 10 / KY, p.getLng() + Math.sin(r) * 10 / KX);
-    wantPan = vp.pan; SND.step(false);
-    rvc.getNearestPanoId(ahead, 14, id => { if (id === null || id === rv.getPanoId()) { rvBusy = false; rvMsg('No more photos that way. Turn and try again.'); setTimeout(() => rvMsg(''), 1500); return; } rv.setPanoId(id, ahead); });
-    setTimeout(() => { rvBusy = false; }, 2500);
+    try { K = await loadKakao(); } catch { fallback(lat, lng, pan, title); return; }
+    const was = rvOpen; rvOpen = true; layout(); $('#rvTitle').textContent = title; if (!was) SND.whoosh();
+    ensureRv(); rvMsg('Loading the real street…');
+    goPano(x, z, pan, 60, () => rvMsg('No street photo within 60 m of this spot. Try another street.'));
   }
   function closeStreet() {
-    if (!rvOpen) return; rvOpen = false; document.body.classList.remove('rvmode'); $('#rv').classList.remove('on'); rvMsg(''); rvPos = null;
+    if (!rvOpen) return; rvOpen = false; rvMsg('');
     const p = rv && rv.getPosition();
-    if (p) { const [x, z] = toXZ(p.getLat(), p.getLng()); if (x > BOUND.x0 && x < BOUND.x1 && z > BOUND.z0 && z < BOUND.z1 && (onRoad(x, z) || !blocked(x, z))) { player.position.set(x, 0, z); const r = rv.getViewpoint().pan * Math.PI / 180; yaw = Math.atan2(Math.sin(r), -Math.cos(r)); camera.position.copy(player.position).add(camOffset()); } }
-    SND.ui();
+    if (p) { const [x, z] = toXZ(p.getLat(), p.getLng()); if (x > BOUND.x0 && x < BOUND.x1 && z > BOUND.z0 && z < BOUND.z1 && (onRoad(x, z) || !blocked(x, z))) { player.position.set(x, 0, z); const r = rv.getViewpoint().pan * Math.PI / 180; yaw = Math.atan2(Math.sin(r), -Math.cos(r)); camYaw = yaw + Math.PI; camera.position.copy(player.position).add(camOffset()); } }
+    rvPos = null; pipAt = null; layout(); SND.ui();
   }
-  $('#rvBack').onclick = closeStreet; $('#rvFwd').onclick = rvForward;
-  const streetHere = () => { const p = player.position; openStreet(p.x, p.z, bearingOf(Math.sin(yaw), Math.cos(yaw)), 'Real street view'); };
-  $('#tStreet').onclick = streetHere;
-  addEventListener('keydown', e => {
-    if (rvOpen) { if (menuOpen || mapOpen || aboutOpen) return; const c = e.code; if (c === 'Escape' || c === 'KeyF') closeStreet(); else if (c === 'KeyW' || c === 'ArrowUp') { e.preventDefault(); rvStep(false); } else if (c === 'KeyS' || c === 'ArrowDown') { e.preventDefault(); rvStep(true); } else if (c === 'KeyA' || c === 'ArrowLeft') { e.preventDefault(); rvTurn(-25); } else if (c === 'KeyD' || c === 'ArrowRight') { e.preventDefault(); rvTurn(25); } return; }
-    if (e.code === 'KeyF' && started && !menuOpen && !aboutOpen && !mapOpen && !e.repeat) streetHere();
-  });
-  // real-mode module
-  // ---------- real mode: play inside Kakao Roadview with game markers on the real storefronts ----------
-  let rvPos = null, rvPan = 0, rvDecorated = false;
-  function rvDecorate(k) {
+  async function togglePip() {
+    if (!started) return;
+    if (!hasKakao) { toast('The live photo window runs on the hosted version'); return; }
+    if (pipOn) { pipOn = false; layout(); toast('Live photo window off'); return; }
+    try { K = await loadKakao(); } catch { toast('Kakao Roadview did not load'); return; }
+    pipOn = true; pipAt = null; pipPan = -1; layout(); ensureRv(); pipSync(); toast('Real photos follow you · G hides · click to enlarge');
+  }
+  function pipSync() {
+    if (!pipOn || rvOpen || !rv) return;
+    const p = player.position, head = bearingOf(Math.sin(yaw), Math.cos(yaw));
+    if (!pipAt || Math.hypot(p.x - pipAt[0], p.z - pipAt[1]) > 12) { pipAt = [p.x, p.z]; pipPan = head; goPano(p.x, p.z, head, 30); }
+    else if (Math.abs(((head - pipPan + 540) % 360) - 180) > 10) { pipPan = head; wantPan = head; rv.setViewpoint({pan:head, tilt:0, zoom:0}); }
+  }
+  $('#rvPipHit').addEventListener('click', () => { if (pipOn && !rvOpen) { rvOpen = true; layout(); $('#rvTitle').textContent = 'Real street view'; SND.whoosh(); } });
+  function rvDecorate() {
     if (rvDecorated) return; rvDecorated = true;
-    const add = (x, z, el, alt, range) => { const [lat, lng] = toLL(x, z); const ov = new k.maps.CustomOverlay({position:new k.maps.LatLng(lat, lng), content:el, xAnchor:.5, yAnchor:1}); ov.setMap(rv); if (ov.setAltitude) ov.setAltitude(alt); if (ov.setRange) ov.setRange(range); };
+    const add = (x, z, el, alt, range) => { const [lat, lng] = toLL(x, z); const ov = new K.maps.CustomOverlay({position:new K.maps.LatLng(lat, lng), content:el, xAnchor:.5, yAnchor:1}); ov.setMap(rv); if (ov.setAltitude) ov.setAltitude(alt); if (ov.setRange) ov.setRange(range); };
     for (const st of STORES) {
       const el = document.createElement('button'); el.className = 'rvq'; el.style.setProperty('--c', st.col);
-      const b = document.createElement('b'), s = document.createElement('span'); b.textContent = st.ko; el.append(b, s); st.rvSpan = s; s.textContent = visited.has(st) ? 'Visited · open the menu' : 'Tap to step inside';
-      el.addEventListener('click', e => { e.stopPropagation(); openShop(st); }); add(st.x, st.z, el, 3.2, 160);
+      const b = document.createElement('b'), s = document.createElement('span'); b.textContent = st.ko; el.append(b, s); st.rvSpan = s; s.textContent = 'Tap to step inside';
+      el.addEventListener('click', e => { e.stopPropagation(); openShop(st); }); add(st.x, st.z, el, 3.2, 130);
     }
     const stn = document.createElement('div'); stn.className = 'rvq'; stn.style.setProperty('--c', '#3ddc84'); stn.innerHTML = '<b>성수역 2호선</b><span>Seongsu Station · Line 2</span>'; add(30, -195, stn, 9, 220);
     const questIds = new Set(STORES.map(s => 'n' + s.node));
-    for (const q of POIS) { if (questIds.has(q.id) || SKIP_SIGN.test(q.cat)) continue; const el = document.createElement('div'); el.className = 'rvp'; el.textContent = q.name; add(q.x, q.z, el, 2.6, 45); }
+    for (const q of POIS) { if (questIds.has(q.id) || SKIP_SIGN.test(q.cat)) continue; const el = document.createElement('button'); el.className = 'rvp'; el.textContent = q.name; el.addEventListener('click', e => { e.stopPropagation(); openPoi(q); }); add(q.x, q.z, el, 2.6, 45); }
+    updateTags();
   }
   function rvStep(back) {
     if (!rv || rvBusy) return; const vp = rv.getViewpoint(), p = rv.getPosition(); if (!p) return; rvBusy = true;
-    const r = (vp.pan + (back ? 180 : 0)) * Math.PI / 180, ahead = new kakao.maps.LatLng(p.getLat() + Math.cos(r) * 10 / KY, p.getLng() + Math.sin(r) * 10 / KX);
+    const r = (vp.pan + (back ? 180 : 0)) * Math.PI / 180, ahead = new K.maps.LatLng(p.getLat() + Math.cos(r) * 10 / KY, p.getLng() + Math.sin(r) * 10 / KX);
     wantPan = vp.pan; SND.step(false);
     rvc.getNearestPanoId(ahead, 14, id => { if (id === null || id === rv.getPanoId()) { rvBusy = false; rvMsg('No more photos that way. Turn and try again.'); setTimeout(() => rvMsg(''), 1500); return; } rv.setPanoId(id, ahead); });
     setTimeout(() => { rvBusy = false; }, 2500);
   }
   const rvTurn = d => { if (!rv) return; const vp = rv.getViewpoint(); rv.setViewpoint({pan:(vp.pan + d + 360) % 360, tilt:vp.tilt, zoom:vp.zoom}); };
+  $('#rvBack').onclick = closeStreet; $('#rvFwd').onclick = () => rvStep(false);
+  // F: the real photo of whatever you are facing. A business you stand at wins; otherwise the first building straight ahead.
+  const aim = new THREE.Raycaster(), aimDir = new THREE.Vector3(), aimO = new THREE.Vector3();
+  function lookHere() {
+    if (!started || menuOpen || aboutOpen || mapOpen) return;
+    if (nearSt) { window.__street(nearSt); return; }
+    if (nearPoi) { poiStreet(nearPoi); return; }
+    const p = player.position;
+    aimDir.set(p.x - camera.position.x, 0, p.z - camera.position.z); if (aimDir.lengthSq() < .01 || set.view === 0) aimDir.set(Math.sin(yaw), 0, Math.cos(yaw)); aimDir.normalize();
+    aimO.set(p.x, 1.6, p.z); aim.set(aimO, aimDir); aim.far = 140;
+    const meshes = []; for (const b of buildings) if (b.solid && Math.abs(b.cx - p.x) < 160 && Math.abs(b.cz - p.z) < 160) for (const m of b.meshes) { m.userData.b = b; meshes.push(m); }
+    const hit = aim.intersectObjects(meshes, false)[0];
+    if (!hit) { openStreet(p.x, p.z, bearingOf(aimDir.x, aimDir.z), 'Real street view'); return; }
+    const H = hit.point, b = hit.object.userData.b;
+    let best = null, bd = 1e9;
+    for (const r of ROADS) for (let i = 0; i < r.pts.length - 1; i++) { const q = nearSeg(H.x, H.z, ...r.pts[i], ...r.pts[i + 1]), d = Math.hypot(q[0] - H.x, q[1] - H.z); if (d < bd && d < 45 && ((H.x - q[0]) * aimDir.x + (H.z - q[1]) * aimDir.z) > -1 && !blocked(q[0], q[1])) { bd = d; best = q; } }
+    const from = best || [p.x, p.z];
+    let label = b.name || ''; let pd = 14; for (const q of POIS) { const d = Math.hypot(q.x - H.x, q.z - H.z); if (d < pd && !SKIP_SIGN.test(q.cat)) { pd = d; label = q.name; } }
+    openStreet(from[0], from[1], bearingOf(H.x - from[0], H.z - from[1]), (label || 'This building') + ' · real view');
+  }
+  function poiStreet(q) { const sx = q.sx ?? q.x, sz = q.sz ?? q.z; openStreet(sx, sz, q.nx !== undefined ? bearingOf(-q.nx, -q.nz) : 0, q.name + ' · real storefront'); }
+  $('#tStreet').onclick = lookHere; $('#tPip').onclick = togglePip;
+  addEventListener('keydown', e => {
+    if (rvOpen) { if (menuOpen || mapOpen || aboutOpen) return; const c = e.code; if (c === 'Escape' || c === 'KeyF') closeStreet(); else if (c === 'KeyG') { pipOn = false; closeStreet(); } else if (c === 'KeyW' || c === 'ArrowUp') { e.preventDefault(); rvStep(false); } else if (c === 'KeyS' || c === 'ArrowDown') { e.preventDefault(); rvStep(true); } else if (c === 'KeyA' || c === 'ArrowLeft') { e.preventDefault(); rvTurn(-25); } else if (c === 'KeyD' || c === 'ArrowRight') { e.preventDefault(); rvTurn(25); } return; }
+    if (!started || menuOpen || aboutOpen || mapOpen || e.repeat) return;
+    if (e.code === 'KeyF') lookHere(); else if (e.code === 'KeyG') togglePip();
+  });
   if (hasKakao) { $('#goReal').hidden = false; $('#goReal').onclick = () => { $('#go').click(); setTimeout(() => openStreet(SPAWN.x, SPAWN.z, 198, 'Real Seongsu · 연무장7길'), 150); }; }
   window.__street = st => { const dx = st.x - st.ex, dz = st.z - st.ez; openStreet(st.ex, st.ez, bearingOf(dx, dz), st.ko + ' · real storefront'); };
+  // every real business: a card with what we know, and its real storefront
+  const CAT = c => ({restaurant:'Restaurant · 식당', cafe:'Café · 카페', 'shop:coffee':'Café · 카페', pub:'Bar · 술집', bar:'Bar · 술집', fast_food:'Fast food · 패스트푸드', 'shop:bakery':'Bakery · 빵집', 'shop:convenience':'Convenience store · 편의점', 'shop:supermarket':'Supermarket · 마트', karaoke_box:'Karaoke · 노래방', pharmacy:'Pharmacy · 약국', bank:'Bank · 은행', theatre:'Theatre · 공연장', 'shop:beauty':'Beauty · 뷰티', 'shop:clothes':'Fashion · 의류'})[c] || c.replace(/^shop:/, 'Shop · ').replace(/^leisure:/, '').replace(/^tourism:/, '').replace(/_/g, ' ');
+  const FOODCOL = c => /restaurant|fast_food/.test(c) ? '#ff7a3d' : /cafe|coffee|bakery/.test(c) ? '#ffd23f' : /pub|bar|karaoke/.test(c) ? '#36e0ff' : '#c9b8ff';
+  function openPoi(q) {
+    const c = $('#mc'); c.innerHTML = ''; c.style.setProperty('--c', FOODCOL(q.cat));
+    c.append(el('div', 'cat', CAT(q.cat)), el('h3', '', q.name));
+    if (q.en) c.append(el('div', 'en', q.en));
+    c.append(el('div', 'meta', 'Listed on OpenStreetMap at this spot'), el('p', '', 'A real place on this street. Its menu and prices are not in the game yet; the four glowing quest spots have sourced menus. See its real storefront, or look it up on a map app.'));
+    const links = el('div', 'links'), close = el('button', 'btn pri', 'Back to the street'); close.onclick = closeShop;
+    const real = el('button', 'btn', 'See the real storefront'); real.onclick = () => { closeShop(); poiStreet(q); };
+    links.append(close, real, link('btn', 'Naver Map', 'https://map.naver.com/p/search/' + encodeURIComponent('성수 ' + q.name)), link('btn', 'Kakao Map', 'https://map.kakao.com/link/search/' + encodeURIComponent(q.name)), link('btn', 'OSM entry', 'https://www.openstreetmap.org/' + (q.id[0] === 'w' ? 'way/' : 'node/') + q.id.slice(1)));
+    c.append(links); $('#menu').classList.add('on'); menuOpen = true; close.focus(); SND.door();
+  }
 
 
   // ---------- loop ----------
@@ -1062,9 +1220,14 @@ async function main() {
     updateGuide(mp);
     nearSt = null; let bd = 3.3;
     for (const st of STORES) { st.ring.material.opacity = .55 + Math.sin(now * 3) * .25 * (visited.has(st) ? .3 : 1); const d = Math.hypot(p.x - st.ex, p.z - st.ez); if (d < bd) { bd = d; nearSt = st; } }
-    if (nearSt && started && !menuOpen && !aboutOpen && !mapOpen && !rvOpen) { prompt.style.display = 'block'; prompt.style.setProperty('--c', nearSt.col); if (prompt.dataset.k !== nearSt.en) { prompt.dataset.k = nearSt.en; prompt.textContent = `Step inside ${nearSt.en}`; if (!coarse) prompt.append(Object.assign(document.createElement('kbd'), {textContent:'E'})); } }
-    else prompt.style.display = 'none';
-    if (nearSt !== lastNear) { if (nearSt && started) SND.near(); lastNear = nearSt; }
+    nearPoi = null; if (!nearSt) { let pd = 3.2; for (const q of POIS) if (q.sx !== undefined) { const d = Math.hypot(p.x - q.sx, p.z - q.sz); if (d < pd) { pd = d; nearPoi = q; } } }
+    const tgt = nearSt || nearPoi;
+    if (tgt && started && !menuOpen && !aboutOpen && !mapOpen && !rvOpen) {
+      const k = nearSt ? 'Q' + nearSt.en : 'P' + nearPoi.id; prompt.style.display = 'block'; prompt.style.setProperty('--c', nearSt ? nearSt.col : FOODCOL(nearPoi.cat));
+      if (prompt.dataset.k !== k) { prompt.dataset.k = k; prompt.textContent = nearSt ? `Step inside ${nearSt.en}` : `${nearPoi.name} · look closer`; if (!coarse) prompt.append(Object.assign(document.createElement('kbd'), {textContent:'E'}), Object.assign(document.createElement('kbd'), {textContent:'· F real photo'})); }
+    } else prompt.style.display = 'none';
+    if (pipOn && !rvOpen) pipSync();
+    if ((nearSt || nearPoi) !== lastNear) { if ((nearSt || nearPoi) && started) SND.near(); lastNear = nearSt || nearPoi; }
 
     mg.drawImage(bg, 0, 0); mg.fillStyle = '#fff'; mg.fillRect(mx(mp.x) - 2.5, mz(mp.z) - 2.5, 5, 5);
     if (target) { mg.strokeStyle = target.col; mg.lineWidth = 1.5; mg.strokeRect(mx(target.x) - 4, mz(target.z) - 4, 8, 8); }
