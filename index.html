@@ -300,7 +300,7 @@ const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w
 addEventListener('resize', resize); resize();
 
 // ---------- textures ----------
-const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', {willReadFrequently:true})]; };
 const tex = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 const rep = (t, rx, ry) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t; };
 function signTex(ko, en, col, w = 320) {
@@ -946,7 +946,11 @@ async function main() {
     }
     p.x = Math.max(BOUND.x0, Math.min(BOUND.x1, p.x)); p.z = Math.max(BOUND.z0, Math.min(BOUND.z1, p.z));
   }
-  function tick() {
+  let lastDraw = 0;
+  function tick(ts = 0) {
+    requestAnimationFrame(tick);
+    const idle = !started || menuOpen || aboutOpen || mapOpen || rvOpen, gap = idle ? 120 : document.hasFocus() ? 0 : 50;
+    if (ts - lastDraw < gap) return; lastDraw = ts;
     const dt = Math.min(clock.getDelta(), .05), now = clock.elapsedTime, p = player.position;
     let ix = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
     let iz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y;
@@ -989,7 +993,6 @@ async function main() {
     mg.drawImage(bg, 0, 0); mg.fillStyle = '#fff'; mg.fillRect(mx(p.x) - 2.5, mz(p.z) - 2.5, 5, 5);
     if (target) { mg.strokeStyle = target.col; mg.lineWidth = 1.5; mg.strokeRect(mx(target.x) - 4, mz(target.z) - 4, 8, 8); }
     composer.render();
-    requestAnimationFrame(tick);
   }
   tick();
 }

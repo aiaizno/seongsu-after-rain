@@ -161,7 +161,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
-console.log('DBG module start');const $ = s => document.querySelector(s);
+console.log('DBG module start', Math.round(performance.now()));const $ = s => document.querySelector(s);
 const coarse = matchMedia('(pointer:coarse)').matches;
 let seed = 20261128;
 const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -297,10 +297,10 @@ const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(s
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .4, .55, .82); if (HQ) composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2); camera.aspect = w / h; camera.updateProjectionMatrix(); };
-addEventListener('resize', resize); resize(); console.log('DBG renderer ok', renderer.capabilities.maxTextureSize, renderer.getContext().getParameter(renderer.getContext().VERSION));
+addEventListener('resize', resize); resize();
 
 // ---------- textures ----------
-const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', {willReadFrequently:true})]; };
 const tex = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 const rep = (t, rx, ry) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t; };
 function signTex(ko, en, col, w = 320) {
@@ -428,7 +428,7 @@ const extr = (pts, depth) => { const s = new THREE.Shape(pts.map(([x, z]) => V2(
 async function main() {
   await Promise.race([Promise.all([document.fonts.load('40px "Black Han Sans"'), document.fonts.load('700 20px Figtree')]), new Promise(r => setTimeout(r, 2500))]);
 
-  console.log('DBG fonts done');
+  console.log('DBG fonts done', Math.round(performance.now()));
   // ---------- ground and roads ----------
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), new THREE.MeshStandardMaterial({map:rep(paverTex('#7d7774', 52), 700, 700), roughness:.6}));
   ground.rotation.x = -Math.PI / 2; ground.position.set(-90, 0, -40); ground.receiveShadow = true; scene.add(ground);
@@ -458,7 +458,7 @@ async function main() {
   }
   scene.add(new THREE.Mesh(ribbon(dash.concat(zebra), .075), white), new THREE.Mesh(ribbon(yl, .075), yellow));
 
-  console.log('DBG roads done');
+  console.log('DBG roads done', Math.round(performance.now()));
   // ---------- buildings ----------
   const bLabels = [], sLabels = [];
   const WALLS = {}, wallMats = [], shopMats = [];
@@ -504,7 +504,7 @@ async function main() {
     let ti = 0, ai = 0; for (const [x, y, z, t] of props) { dummy.position.set(x, y + (t ? .45 : .75), z); dummy.rotation.y = R(0, 3); dummy.updateMatrix(); (t ? ac : tank).setMatrixAt(t ? ai++ : ti++, dummy.matrix); }
     tank.castShadow = ac.castShadow = true; scene.add(tank, ac);
   }
-  console.log('DBG buildings done');
+  console.log('DBG buildings done', Math.round(performance.now()));
   // OSM footprints and street centrelines are traced separately and sometimes overlap by a metre or two;
   // where they do, the street wins so every real street stays walkable.
   const rgrid = new Map();
@@ -557,7 +557,6 @@ async function main() {
   for (let i = 0; i < 90; i++) { const r = pick(rp0), k = rnd() * (r.pts.length - 1) | 0, [ax, az] = r.pts[k], [bx, bz] = r.pts[k + 1], t = rnd(), x = ax + (bx - ax) * t, z = az + (bz - az) * t; if (!near(x, z, 0)) continue;
     const m = new THREE.Mesh(new THREE.CircleGeometry(1, 14), pud); m.rotation.x = -Math.PI / 2; const s = R(.6, 1.6); m.scale.set(s * R(1, 1.8), s, 1); m.position.set(x + R(-1.5, 1.5), .085, z + R(-1.5, 1.5)); scene.add(m); }
 
-  console.log('DBG lamps done');
   // ---------- street life: ginkgo trees, parked cars, people ----------
   const dummy = new THREE.Object3D(), col = new THREE.Color();
   const trees = [];
@@ -632,7 +631,7 @@ async function main() {
     for (const w of walkers) w.umb.visible = rnd() < TOD.umb;
   }
 
-  console.log('DBG life done');
+  console.log('DBG life done', Math.round(performance.now()));
   // ---------- shops at their OSM positions ----------
   for (const st of STORES) {
     let best = null, bd = 1e9;
@@ -664,7 +663,6 @@ async function main() {
   player.position.set(-58, 0, -204); scene.add(player);
   if (location.search.includes('debug')) window.__g = {player, STORES}; // Yeonmujang 7-gil, just south of Seongsu Station
 
-  console.log('DBG player done');
   // ---------- rain ----------
   const N = coarse ? 700 : 1300, rpos = new Float32Array(N * 6);
   for (let i = 0; i < N; i++) { const x = R(-26, 26), y = R(0, 32), z = R(-22, 22); rpos.set([x, y, z, x + .1, y + .9, z + .05], i * 6); }
@@ -682,7 +680,6 @@ async function main() {
   for (const b of buildings) { bgg.fillStyle = b.solid ? '#3a3340' : '#2a5a3a'; bgg.beginPath(); b.pts.forEach(([x, z], i) => i ? bgg.lineTo(mx(x), mz(z)) : bgg.moveTo(mx(x), mz(z))); bgg.fill(); }
   for (const st of STORES) { bgg.fillStyle = st.col; bgg.fillRect(mx(st.ex) - 2.5, mz(st.ez) - 2.5, 5, 5); }
 
-  console.log('DBG minimap done');
   // ---------- UI ----------
   const visited = new Set(); let started = false, t0 = 0, menuOpen = false, nearSt = null, doneShown = false;
   const ql = $('#ql');
@@ -929,7 +926,7 @@ async function main() {
   window.__street = st => { const dx = st.x - st.ex, dz = st.z - st.ez; openStreet(st.ex, st.ez, bearingOf(dx, dz), st.ko + ' · real storefront'); };
 
 
-  console.log('DBG features done');
+  console.log('DBG features done', Math.round(performance.now()));
   // ---------- loop ----------
   const clock = new THREE.Clock(), RAD = .5, look = new THREE.Vector3(), tmp = new THREE.Vector3(), ray = new THREE.Ray(), hitP = new THREE.Vector3();
   let ph = 0, lastStep = 0, lastNear = null;
@@ -954,7 +951,11 @@ async function main() {
     }
     p.x = Math.max(BOUND.x0, Math.min(BOUND.x1, p.x)); p.z = Math.max(BOUND.z0, Math.min(BOUND.z1, p.z));
   }
-  function tick() {
+  let lastDraw = 0;
+  function tick(ts = 0) {
+    requestAnimationFrame(tick);
+    const idle = !started || menuOpen || aboutOpen || mapOpen || rvOpen, gap = idle ? 120 : document.hasFocus() ? 0 : 50;
+    if (ts - lastDraw < gap) return; lastDraw = ts;
     const dt = Math.min(clock.getDelta(), .05), now = clock.elapsedTime, p = player.position;
     let ix = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
     let iz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y;
@@ -996,8 +997,7 @@ async function main() {
 
     mg.drawImage(bg, 0, 0); mg.fillStyle = '#fff'; mg.fillRect(mx(p.x) - 2.5, mz(p.z) - 2.5, 5, 5);
     if (target) { mg.strokeStyle = target.col; mg.lineWidth = 1.5; mg.strokeRect(mx(target.x) - 4, mz(target.z) - 4, 8, 8); }
-    if (!window.__f) window.__f = 0; if (window.__f < 4) console.log('DBG frame start', window.__f, Math.round(performance.now())); composer.render(); if (window.__f < 4) console.log('DBG frame end', window.__f++, Math.round(performance.now()));
-    requestAnimationFrame(tick);
+    if (!window.__f) window.__f = 0; if (window.__f < 3) console.log('DBG frame', window.__f++, Math.round(performance.now())); composer.render();
   }
   tick();
 }
