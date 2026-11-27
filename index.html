@@ -46,6 +46,22 @@ body.rvmode #prompt,body.rvmode #stick{display:none!important}
 .rvq{display:grid;gap:2px;padding:8px 14px;border-radius:14px;border:2px solid var(--c);background:rgba(10,10,20,.86);color:#fff4e6;font:700 13px Figtree,sans-serif;text-align:center;cursor:pointer;box-shadow:0 0 18px -2px var(--c);white-space:nowrap}
 .rvq b{font:22px/1.1 "Black Han Sans",sans-serif;color:var(--c)}
 .rvp{padding:3px 8px;border:0;border-radius:8px;background:rgba(10,10,20,.72);color:#fff4e6;font:600 12px Figtree,"Black Han Sans",sans-serif;white-space:nowrap;cursor:pointer}
+.rvw{display:grid;justify-items:center;gap:3px}
+.rvl{padding:3px 9px;border-radius:9px;background:#fff4e6;color:#140d06;font:800 11px Figtree,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px -2px #000}
+.rvw .rvl.big{font-size:13px;padding:5px 12px}
+#buy{position:fixed;left:0;top:0;z-index:2;display:none;transform:translate(-50%,-100%);padding:6px 12px 6px 10px;border-radius:14px;background:#fff4e6;color:#140d06;font:800 13px/1.25 Figtree,sans-serif;text-decoration:none;white-space:nowrap;border:2px solid var(--c,#ffb25a);box-shadow:0 8px 20px -8px #000;cursor:pointer}
+#buy small{display:block;font:600 11px Figtree,sans-serif;color:#6a5a48}
+#buy kbd{font:700 10px Figtree,sans-serif;padding:0 4px;border-radius:4px;background:#140d06;color:#fff4e6;margin-left:4px}
+#buy::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--c,#ffb25a);border-bottom:0}
+body.rvmode #buy{display:none!important}
+.weblinks{display:grid;gap:8px;margin-top:14px}
+.weblinks .src{margin:0}
+.weblinks a{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:12px;border:1px solid var(--c);background:#1d1f33;color:var(--ink);text-decoration:none;font-weight:700}
+.weblinks a.buy{background:var(--c);color:#140d06;border-color:transparent}
+.weblinks a i{font-style:normal;font-size:18px}
+.weblinks a b{flex:1;min-width:0}
+.weblinks a span{display:block;font-weight:500;font-size:12px;opacity:.75;overflow-wrap:anywhere}
+.weblinks a em{font-style:normal;font-size:16px}
 #rv.pip{display:block;inset:auto 14px 64px auto;width:min(420px,40vw);height:min(260px,32vh);border-radius:12px;overflow:hidden;border:1.5px solid #3ddc84;box-shadow:0 18px 40px -12px #000;z-index:3}
 #rv.pip #rvBar,#rv.pip #rvMsg{display:none}
 #rvPipHit{display:none}
@@ -136,13 +152,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <div class="links"><a class="btn pri" id="svKakao" target="_blank" rel="noopener">Kakao Roadview</a><a class="btn" id="svGoogle" target="_blank" rel="noopener">Google Street View</a><button class="btn" id="svClose">Back to the street</button></div>
 </div></div>
 <button id="prompt" class="hud"></button>
+<a id="buy" target="_blank" rel="noopener"></a>
 <div id="stick" class="hud"><div id="knob"></div></div>
 
 <div id="intro" class="veil on"><div class="card">
   <h1>성수, 비 온 뒤</h1>
   <div class="sub">Seongsu After Rain</div>
   <p>You come out of Seongsu Station just after the rain. Every street and building around you is traced from OpenStreetMap, and the four glowing doors are real places on Yeonmujang-gil and Seongsui-ro.</p>
-  <ul><li>Visit any 3 of the 4 spots to finish tonight's run</li><li>Each one opens its menu in won, with where the price came from and when</li><li>F shows the real photo of the building you are facing; G keeps a live photo window following you</li><li>Every real business on the street has its sign; walk up to one and press E</li><li>Lost? Press M for the full map, tap a shop in the list to get an arrow, or R to jump back to the station</li></ul>
+  <ul><li>Visit any 3 of the 4 spots to finish tonight's run</li><li>Each one opens its menu in won, with where the price came from and when</li><li>F shows the real photo of the building you are facing; G keeps a live photo window following you</li><li>Every real business on the street has its sign; walk up to one and press E</li><li>Shops with a real website get a 🛒 / 🌐 tag when you get close: tap it (or press O) to open their real site and buy</li><li>Lost? Press M for the full map, tap a shop in the list to get an arrow, or R to jump back to the station</li></ul>
   <div class="links" style="margin-top:0"><button class="btn pri" id="go" disabled>Loading the street…</button><button class="btn" id="goReal" hidden>Walk the real street (photos)</button></div>
   <div class="note">Map data © OpenStreetMap contributors (ODbL). Prices change; check before you go.</div>
 </div></div>
@@ -549,6 +566,58 @@ async function main() {
   }
   // ---------- real business signs (OpenStreetMap names, placed on the facade nearest each business) ----------
   const POIS = OSM_POI.split(';').map(s => { const [name, en, cat, x, z, id] = s.split('|'); return {name, en, cat, x:+x, z:+z, id}; });
+  // ---------- real websites (shop online, order, book, or the official page) ----------
+  // Nothing here is guessed. Two sources: the place's own website / contact:instagram tag in OpenStreetMap
+  // (read 28 Nov 2026), or a chain's official Korean site found by web search and opened on 28 Nov 2026.
+  // A chain link goes to the brand, not to this branch. Sites that would not load were left out.
+  const WD = '28 Nov 2026', W = (k, t, u, s) => ({k, t, u, s});
+  const OSM_SRC = 'its own link on OpenStreetMap', BR_SRC = 'the chain’s official site, not this branch';
+  const WEB_BY_ID = {
+    n10711556326:[W('site', 'Official site', 'https://schedulecorp.co.kr/', OSM_SRC)],
+    n10722873418:[W('ig', 'Instagram', 'https://www.instagram.com/mor.mro_/', OSM_SRC)],
+    n10743106420:[W('book', 'Book a table on Catchtable', 'https://app.catchtable.co.kr/ct/shop/nestofgoose_seongsu', OSM_SRC)],
+    n10794763387:[W('ig', 'Instagram', 'https://www.instagram.com/oneofthesky2021', OSM_SRC)],
+    n11003176676:[W('ig', 'Instagram', 'https://www.instagram.com/sungsu_bone/', OSM_SRC)],
+    n11368779969:[W('ig', 'Instagram', 'https://www.instagram.com/zenzen_co/', OSM_SRC)],
+    n11406465684:[W('ig', 'Instagram', 'https://www.instagram.com/munchiesandgoodies/', OSM_SRC)],
+    n11406465687:[W('site', 'Official site', 'https://midoin.co.kr/', OSM_SRC)],
+    n11406966524:[W('ig', 'Instagram', 'https://www.instagram.com/iwazaru_asianpub/', OSM_SRC)],
+    n11763907570:[W('site', 'Their Naver page', 'https://naver.me/FOMUc7Jv', OSM_SRC)],
+    n11888978934:[W('site', 'Official site', 'https://fastfive.co.kr/', OSM_SRC)],
+    n11962299450:[W('book', 'Book a table on Catchtable', 'https://app.catchtable.co.kr/ct/shop/shabuinseoul_seongsu', OSM_SRC)],
+    n13013364703:[W('ig', 'Instagram', 'https://www.instagram.com/seoulbrewery/', OSM_SRC)],
+    w475986015:[W('site', 'Official site', 'https://sceneseoul.com/', OSM_SRC)]
+  };
+  const WEB_BY_BRAND = [
+    [/GS25/, [W('site', 'GS25 · products and deals', 'https://gs25.gsretail.com/gscvs/ko/main', 'GS25’s own link on OpenStreetMap, not this branch')]],
+    [/^CU( |$)/, [W('site', 'CU · products and 1+1 deals', 'https://cu.bgfretail.com/', BR_SRC)]],
+    [/^세븐일레븐/, [W('site', '7-Eleven Korea', 'https://www.7-eleven.co.kr/', BR_SRC)]],
+    [/^이마트24/, [W('site', 'emart24', 'https://www.emart24.co.kr/', 'emart24’s own link on OpenStreetMap, not this branch')]],
+    [/^스타벅스/, [W('site', 'Starbucks Korea', 'https://www.starbucks.co.kr/', BR_SRC)]],
+    [/^이디야/, [W('site', 'Ediya Coffee', 'https://www.ediya.com/', BR_SRC)]],
+    [/^빽다방/, [W('site', 'Paik’s Coffee', 'https://www.paikdabang.com/', BR_SRC)]],
+    [/^뚜레쥬르/, [W('site', 'Tous Les Jours', 'https://www.tlj.co.kr/', BR_SRC)]],
+    [/^공차/, [W('site', 'Gong Cha Korea', 'https://www.gong-cha.co.kr/', BR_SRC)]],
+    [/^롯데리아/, [W('order', 'Order on Lotte Eatz', 'https://www.lotteeatz.com/', BR_SRC)]],
+    [/^Subway$/, [W('site', 'Subway Korea', 'https://www.subway.co.kr/', BR_SRC)]],
+    [/^올리브영/, [W('shop', 'Olive Young online mall', 'https://www.oliveyoung.co.kr/', BR_SRC)]],
+    [/^탬버린즈/, [W('site', 'Tamburins', 'https://www.tamburins.com/', BR_SRC)]],
+    [/^Nudake$/, [W('site', 'NUDAKE', 'https://nudake.com/', BR_SRC), W('ig', 'Instagram', 'https://www.instagram.com/nu_dake/', BR_SRC)]],
+    [/^메디큐브/, [W('shop', 'Medicube online mall', 'https://themedicube.co.kr/', BR_SRC)]],
+    [/^Dior$/, [W('shop', 'Dior Korea online boutique', 'https://www.dior.com/ko_kr', BR_SRC)]],
+    [/MAMMOTH|매머드/, [W('ig', 'Mammoth Coffee on Instagram', 'https://www.instagram.com/mmthcoffee/', BR_SRC)]]
+  ];
+  const STORE_WEB = {
+    5001705821:[],
+    11406465686:[W('ig', 'Jayeondo on Instagram', 'https://www.instagram.com/saltbread.in.seaside/', 'the brand’s account as listed in a Jayeondo shop guide')],
+    13013364703:[W('ig', 'Instagram', 'https://www.instagram.com/seoulbrewery/', 'its own link on OpenStreetMap; also in GQ Korea'), W('site', 'Their beers on Untappd', 'https://untappd.com/SeoulBrewery', 'the brewery’s official Untappd page')],
+    6333764786:[W('shop', 'Musinsa Store @ Daelim Changgo · shop online', 'https://www.musinsa.com/', 'Musinsa’s store inside the Daelim Changgo warehouse (성수이로 74), not the café')]
+  };
+  for (const q of POIS) { q.web = [...(WEB_BY_ID[q.id] || [])]; for (const [re, l] of WEB_BY_BRAND) if (re.test(q.name)) q.web.push(...l); }
+  for (const st of STORES) st.web = STORE_WEB[st.node] || [];
+  const BUYK = /shop|order|book/, KIND = {shop:['🛒', 'Shop online'], order:['🛍️', 'Order'], book:['📅', 'Book'], site:['🌐', 'Website'], ig:['📷', 'Instagram']};
+  const hostOf = u => u.replace(/^https?:\/\/(www\.)?/, '').replace(/[/?#].*$/, '');
+  const mainWeb = l => l.find(w => BUYK.test(w.k)) || l[0];
   const signStyle = c => c === 'cafe' || c === 'shop:coffee' ? pick([['#f3efe6', '#2a1f18'], ['#1f3a2e', '#f3efe6']]) : c === 'restaurant' || c === 'fast_food' ? [pick(['#7a2e22', '#1f3a2e', '#2b2b2e', '#8a5a1e', '#f2ead8']), '#fff4e0'] : c === 'pub' || c === 'bar' || c === 'karaoke_box' ? ['#151517', '#ffcf6a'] : c === 'shop:convenience' ? ['#ffffff', '#1d4f9c'] : c.includes('bakery') ? ['#e9d8b4', '#5a3a20'] : /beauty|cosmetic|perfum|jewel|accessor/.test(c) ? ['#f6dfe4', '#7a2e4a'] : ['#e8e6e0', '#222'];
   function realSignTex(txt, [bg, fg]) {
     const [m, mg] = cv(4, 4); mg.font = '44px "Black Han Sans", sans-serif'; const w = Math.min(760, Math.ceil(mg.measureText(txt).width) + 44);
@@ -556,7 +625,7 @@ async function main() {
     g.fillStyle = bg === '#f2ead8' ? '#3a2a1e' : fg; g.font = '44px "Black Han Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, 35, w - 24);
     return [tex(c), w / 64];
   }
-  const dress = [], signMats = [], signsOn = new Map(), SKIP_SIGN = /bicycle_rental|leisure:park|tourism:attraction/;
+  const clickables = [], dress = [], signMats = [], signsOn = new Map(), SKIP_SIGN = /bicycle_rental|leisure:park|tourism:attraction/;
   for (const q of POIS) {
     if (SKIP_SIGN.test(q.cat)) continue;
     let best = null, bs = 1e9;
@@ -580,8 +649,8 @@ async function main() {
     if (y > b.height - .3) continue;
     list.push([px, pz, y]); signsOn.set(b, list);
     const mat = new THREE.MeshStandardMaterial({map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:1, roughness:.6}); signMats.push(mat);
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); sign.position.set(px + nx * .14, y, pz + nz * .14); sign.rotation.y = Math.atan2(nx, nz); scene.add(sign);
-    q.sx = px + nx * 1.2; q.sz = pz + nz * 1.2; q.nx = nx; q.nz = nz;
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); sign.position.set(px + nx * .14, y, pz + nz * .14); sign.rotation.y = Math.atan2(nx, nz); scene.add(sign); sign.userData.q = q; clickables.push(sign);
+    q.sx = px + nx * 1.2; q.sz = pz + nz * 1.2; q.nx = nx; q.nz = nz; q.gx = px + nx * .3; q.gy = y + .55; q.gz = pz + nz * .3;
     if (/restaurant|cafe|coffee|bakery|pub|bar|fast_food/.test(q.cat) && y < 4) dress.push([px, pz, nx, nz, w, y, q.cat]);
   }
 
@@ -729,7 +798,7 @@ async function main() {
     st.ex = ex - dx / dl * .9; st.ez = ez - dz / dl * .9;
     const col = new THREE.Color(st.col);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:signTex(st.ko, st.en, st.col, 380), toneMapped:false, fog:false, depthTest:false}));
-    sp.scale.set(8.5, 2.9, 1); sp.renderOrder = 5; sp.position.set(ex + dx / dl * .5, 7.5, ez + dz / dl * .5); scene.add(sp);
+    sp.scale.set(8.5, 2.9, 1); sp.renderOrder = 5; sp.position.set(ex + dx / dl * .5, 7.5, ez + dz / dl * .5); scene.add(sp); sp.userData.st = st; clickables.push(sp); st.sp = sp;
     
     const ring = new THREE.Mesh(new THREE.RingGeometry(.85, 1.15, 28), new THREE.MeshBasicMaterial({color:col, transparent:true, toneMapped:false, depthWrite:false}));
     ring.rotation.x = -Math.PI / 2; ring.position.set(st.ex, .12, st.ez); scene.add(ring); st.ring = ring;
@@ -803,7 +872,7 @@ async function main() {
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(.6, 12), new THREE.MeshBasicMaterial({color:0, transparent:true, opacity:.45, depthWrite:false}));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = .1; player.add(shadow);
   player.position.set(-58, 0, -204); scene.add(player);
-  if (location.search.includes('debug')) window.__g = {player, STORES}; // Yeonmujang 7-gil, just south of Seongsu Station
+  if (location.search.includes("debug")) window.__g = {player, STORES, POIS}; // Yeonmujang 7-gil, just south of Seongsu Station
 
   // ---------- rain ----------
   const N = coarse ? 700 : 1300, rpos = new Float32Array(N * 6);
@@ -832,9 +901,21 @@ async function main() {
   const won = n => '₩' + n.toLocaleString('en-US');
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const link = (cls, txt, href) => { const a = el('a', cls, txt); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+  function webBlock(list, none) {
+    const box = el('div', 'weblinks');
+    if (!list.length) { if (none) box.append(el('div', 'src', none)); return box; }
+    box.append(el('div', 'src', 'Real websites · opens in a new tab'));
+    for (const w of list) {
+      const a = link(BUYK.test(w.k) ? 'buy' : '', null, w.u), b = el('b', '', w.t);
+      b.append(el('span', '', hostOf(w.u) + ' · ' + w.s + ' · checked ' + WD));
+      a.append(el('i', '', KIND[w.k][0]), b, el('em', '', '↗')); a.addEventListener('click', () => SND.ui()); box.append(a);
+    }
+    return box;
+  }
   function openShop(st) {
     const c = $('#mc'); c.innerHTML = ''; c.style.setProperty('--c', st.col);
     c.append(el('div', 'cat', st.cat + ' · ' + st.catKo), el('h3', '', st.ko), el('div', 'en', st.en), el('div', 'meta', st.addr + ' · ' + st.hours), el('p', '', st.blurb));
+    c.append(webBlock(st.web, 'No official website or online shop found for this place (searched ' + WD + '). Use the map links below.'));
     const menu = el('div', 'menu');
     for (const [ko, en, p, s] of st.menu) { const row = el('div'), b = el('b', '', ko); if (st.srcs.length > 1) b.append(el('sup', '', String(s + 1))); row.append(b, el('s', '', won(p)), el('small', '', en)); menu.append(row); }
     c.append(menu);
@@ -858,6 +939,7 @@ async function main() {
     `${filled} street-front blocks have no footprint in OSM; they are filled with estimated 2–5 storey buildings so the street reads as it does in person.`,
     'The four quest buildings are drawn by hand after looking at their real storefronts in Kakao Roadview. Real business signs use OpenStreetMap names and positions.',
     'Shop positions are each shop’s own OSM node. Menu prices list their source and date on each shop card.',
+    `Real website links on ${POIS.filter(q => q.web.length).length} businesses and ${STORES.filter(t => t.web.length).length} quest spots: either the place’s own website or Instagram tag in OpenStreetMap, or a chain’s official Korean site found by web search. All opened on 28 Nov 2026; sites that would not load were left out. A chain link goes to the brand, not the branch.`,
     'Map data © OpenStreetMap contributors, available under the Open Database Licence.'
   ];
   for (const t of about) $('#aboutList').append(el('li', '', t));
@@ -1096,11 +1178,17 @@ async function main() {
     for (const st of STORES) {
       const el = document.createElement('button'); el.className = 'rvq'; el.style.setProperty('--c', st.col);
       const b = document.createElement('b'), s = document.createElement('span'); b.textContent = st.ko; el.append(b, s); st.rvSpan = s; s.textContent = 'Tap to step inside';
-      el.addEventListener('click', e => { e.stopPropagation(); openShop(st); }); add(st.x, st.z, el, 3.2, 130);
+      el.addEventListener('click', e => { e.stopPropagation(); openShop(st); });
+      let box = el; if (st.web.length) { const w = mainWeb(st.web); box = document.createElement('div'); box.className = 'rvw'; const a = document.createElement('a'); a.className = 'rvl big'; a.href = w.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = KIND[w.k][0] + ' ' + w.t + ' ↗'; box.append(el, a); }
+      add(st.x, st.z, box, 3.2, 130);
     }
     const stn = document.createElement('div'); stn.className = 'rvq'; stn.style.setProperty('--c', '#3ddc84'); stn.innerHTML = '<b>성수역 2호선</b><span>Seongsu Station · Line 2</span>'; add(30, -195, stn, 9, 220);
     const questIds = new Set(STORES.map(s => 'n' + s.node));
-    for (const q of POIS) { if (questIds.has(q.id) || SKIP_SIGN.test(q.cat)) continue; const el = document.createElement('button'); el.className = 'rvp'; el.textContent = q.name; el.addEventListener('click', e => { e.stopPropagation(); openPoi(q); }); add(q.x, q.z, el, 2.6, 45); }
+    for (const q of POIS) {
+      if (questIds.has(q.id) || SKIP_SIGN.test(q.cat)) continue; const el = document.createElement('button'); el.className = 'rvp'; el.textContent = q.name; el.addEventListener('click', e => { e.stopPropagation(); openPoi(q); });
+      let box = el; if (q.web.length) { const w = mainWeb(q.web); box = document.createElement('div'); box.className = 'rvw'; const a = document.createElement('a'); a.className = 'rvl'; a.href = w.u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = KIND[w.k][0] + ' ' + (BUYK.test(w.k) ? KIND[w.k][1] : hostOf(w.u)) + ' ↗'; box.append(el, a); }
+      add(q.x, q.z, box, 2.6, 45);
+    }
     updateTags();
   }
   function rvStep(back) {
@@ -1136,7 +1224,7 @@ async function main() {
   addEventListener('keydown', e => {
     if (rvOpen) { if (menuOpen || mapOpen || aboutOpen) return; const c = e.code; if (c === 'Escape' || c === 'KeyF') closeStreet(); else if (c === 'KeyG') { pipOn = false; closeStreet(); } else if (c === 'KeyW' || c === 'ArrowUp') { e.preventDefault(); rvStep(false); } else if (c === 'KeyS' || c === 'ArrowDown') { e.preventDefault(); rvStep(true); } else if (c === 'KeyA' || c === 'ArrowLeft') { e.preventDefault(); rvTurn(-25); } else if (c === 'KeyD' || c === 'ArrowRight') { e.preventDefault(); rvTurn(25); } return; }
     if (!started || menuOpen || aboutOpen || mapOpen || e.repeat) return;
-    if (e.code === 'KeyF') lookHere(); else if (e.code === 'KeyG') togglePip();
+    if (e.code === 'KeyF') lookHere(); else if (e.code === 'KeyG') togglePip(); else if (e.code === 'KeyO') openBuy();
   });
   if (hasKakao) { $('#goReal').hidden = false; $('#goReal').onclick = () => { $('#go').click(); setTimeout(() => openStreet(SPAWN.x, SPAWN.z, 198, 'Real Seongsu · 연무장7길'), 150); }; }
   window.__street = st => { const dx = st.x - st.ex, dz = st.z - st.ez; openStreet(st.ex, st.ez, bearingOf(dx, dz), st.ko + ' · real storefront'); };
@@ -1147,12 +1235,47 @@ async function main() {
     const c = $('#mc'); c.innerHTML = ''; c.style.setProperty('--c', FOODCOL(q.cat));
     c.append(el('div', 'cat', CAT(q.cat)), el('h3', '', q.name));
     if (q.en) c.append(el('div', 'en', q.en));
-    c.append(el('div', 'meta', 'Listed on OpenStreetMap at this spot'), el('p', '', 'A real place on this street. Its menu and prices are not in the game yet; the four glowing quest spots have sourced menus. See its real storefront, or look it up on a map app.'));
+    c.append(el('div', 'meta', 'Listed on OpenStreetMap at this spot'), el('p', '', q.web.length ? 'A real place on this street. Open its real website below to shop, order or book. Its menu is not in the game yet; the four glowing quest spots have sourced menus.' : 'A real place on this street. Its menu and prices are not in the game yet; the four glowing quest spots have sourced menus. See its real storefront, or look it up on a map app.'), webBlock(q.web, ''));
     const links = el('div', 'links'), close = el('button', 'btn pri', 'Back to the street'); close.onclick = closeShop;
     const real = el('button', 'btn', 'See the real storefront'); real.onclick = () => { closeShop(); poiStreet(q); };
     links.append(close, real, link('btn', 'Naver Map', 'https://map.naver.com/p/search/' + encodeURIComponent('성수 ' + q.name)), link('btn', 'Kakao Map', 'https://map.kakao.com/link/search/' + encodeURIComponent(q.name)), link('btn', 'OSM entry', 'https://www.openstreetmap.org/' + (q.id[0] === 'w' ? 'way/' : 'node/') + q.id.slice(1)));
     c.append(links); $('#menu').classList.add('on'); menuOpen = true; close.focus(); SND.door();
   }
+  // ---------- walk up to a shop with a real website: a tag over its sign opens the real site ----------
+  const buyEl = $('#buy'), bv = new THREE.Vector3(); let buyAt = null;
+  function buySync(p) {
+    let best = null, bd = 18;
+    if (started && !menuOpen && !aboutOpen && !mapOpen && !rvOpen) {
+      for (const st of STORES) if (st.web.length) { const d = Math.hypot(p.x - st.ex, p.z - st.ez); if (d < bd) { bd = d; best = st; } }
+      for (const q of POIS) if (q.web.length && q.gx !== undefined) { const d = Math.hypot(p.x - q.gx, p.z - q.gz); if (d < bd) { bd = d; best = q; } }
+    }
+    if (best) { if (best.sp) bv.set(best.ex, 3.9, best.ez); else bv.set(best.gx, best.gy, best.gz); bv.project(camera); if (bv.z > 1 || Math.abs(bv.x) > 1.02 || bv.y > 1.02 || bv.y < -.9) best = null; }
+    if (!best) { if (buyAt) { buyEl.style.display = 'none'; buyAt = null; } return; }
+    if (buyAt !== best) {
+      buyAt = best; const w = mainWeb(best.web); buyEl.href = w.u; buyEl.style.setProperty('--c', best.col || FOODCOL(best.cat));
+      buyEl.textContent = KIND[w.k][0] + ' ' + (w.k === 'site' ? 'Real website' : KIND[w.k][1]) + ' ↗';
+      const sm = el('small', '', (best.ko || best.name) + ' · ' + hostOf(w.u)); if (!coarse) sm.append(el('kbd', '', 'O')); buyEl.append(sm); buyEl.style.display = 'block';
+    }
+    buyEl.style.transform = `translate(${((bv.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - bv.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%)`;
+  }
+  buyEl.addEventListener('click', () => SND.ui());
+  const openBuy = () => { if (!buyAt) return; window.open(mainWeb(buyAt.web).u, '_blank', 'noopener'); SND.ui(); };
+  // click (or tap) a real sign to open its card; only from close by, like walking up to it
+  const pick3 = new THREE.Raycaster(), pv = new THREE.Vector2(); let downAt = null, hoverT = 0;
+  function pickAt(e) {
+    const r = canvas.getBoundingClientRect(); pv.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); pick3.setFromCamera(pv, camera);
+    const h = pick3.intersectObjects(clickables, false)[0]; if (!h) return null;
+    const o = h.object.userData, at = o.st ? [o.st.ex, o.st.ez] : [o.q.gx, o.q.gz]; return {o, d:Math.hypot(player.position.x - at[0], player.position.z - at[1])};
+  }
+  canvas.addEventListener('pointerdown', e => { downAt = {x:e.clientX, y:e.clientY, t:performance.now(), n:pts.size}; });
+  canvas.addEventListener('pointerup', e => {
+    const d0 = downAt; downAt = null; if (!d0 || d0.n > 1 || !started || menuOpen || aboutOpen || mapOpen || rvOpen) return;
+    if (Math.hypot(e.clientX - d0.x, e.clientY - d0.y) > 6 || performance.now() - d0.t > 500) return;
+    const h = pickAt(e); if (!h) return;
+    if (h.d > 30) { toast('Walk closer to ' + (h.o.st ? h.o.st.en : h.o.q.name) + ' to open it'); return; }
+    if (h.o.st) openShop(h.o.st); else openPoi(h.o.q);
+  });
+  canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || performance.now() - hoverT < 90) return; hoverT = performance.now(); const h = started && !menuOpen && !rvOpen && pickAt(e); canvas.style.cursor = h && h.d <= 30 ? 'pointer' : ''; });
 
 
   // ---------- loop ----------
@@ -1224,9 +1347,10 @@ async function main() {
     const tgt = nearSt || nearPoi;
     if (tgt && started && !menuOpen && !aboutOpen && !mapOpen && !rvOpen) {
       const k = nearSt ? 'Q' + nearSt.en : 'P' + nearPoi.id; prompt.style.display = 'block'; prompt.style.setProperty('--c', nearSt ? nearSt.col : FOODCOL(nearPoi.cat));
-      if (prompt.dataset.k !== k) { prompt.dataset.k = k; prompt.textContent = nearSt ? `Step inside ${nearSt.en}` : `${nearPoi.name} · look closer`; if (!coarse) prompt.append(Object.assign(document.createElement('kbd'), {textContent:'E'}), Object.assign(document.createElement('kbd'), {textContent:'· F real photo'})); }
+      if (prompt.dataset.k !== k) { prompt.dataset.k = k; prompt.textContent = nearSt ? `Step inside ${nearSt.en}` : `${nearPoi.name} · look closer`; if (!coarse) { prompt.append(Object.assign(document.createElement('kbd'), {textContent:'E'}), Object.assign(document.createElement('kbd'), {textContent:'· F real photo'})); if (tgt.web.length) prompt.append(Object.assign(document.createElement('kbd'), {textContent:'· O website'})); } }
     } else prompt.style.display = 'none';
     if (pipOn && !rvOpen) pipSync();
+    buySync(p);
     if ((nearSt || nearPoi) !== lastNear) { if ((nearSt || nearPoi) && started) SND.near(); lastNear = nearSt || nearPoi; }
 
     mg.drawImage(bg, 0, 0); mg.fillStyle = '#fff'; mg.fillRect(mx(mp.x) - 2.5, mz(mp.z) - 2.5, 5, 5);
