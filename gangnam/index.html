@@ -42,6 +42,7 @@ body.nav #sheet{display:none}body.nav #side{bottom:auto;top:28vh}body.nav #side 
 #nsteps{margin:8px 0 0;padding-left:22px;font-size:14px}#nsteps li{margin:3px 0}#nsteps li.dn{color:#aaa}#nsteps small{color:var(--mute)}
 .tgt{transform:translate(-50%,-130%);background:var(--o);color:#fff;font:800 13px/1 sans-serif;padding:6px 8px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 6px #0005;pointer-events:none}
 #hfs{position:fixed;left:10px;top:28vh;z-index:6;background:#dc2626;color:#fff;border-radius:999px;padding:8px 12px;font-size:14px;font-weight:800;box-shadow:0 1px 4px #0002}#hf{font-size:20px!important}#hf.on{background:#dc2626!important;color:#fff;border-color:#dc2626!important;animation:hfp 1.6s infinite}@keyframes hfp{50%{box-shadow:0 0 0 8px #dc262633}}
+#blk{min-height:40px;border-radius:999px;border:2px solid #111;background:#fff;font-weight:800;font-size:15px;padding:0 10px;color:#111;box-shadow:0 1px 4px #0002}
 </style></head><body>
 <div id="setup" hidden>
 <h1>카카오 지도 키 넣기 (처음 한 번)</h1>
@@ -57,11 +58,12 @@ body.nav #sheet{display:none}body.nav #side{bottom:auto;top:28vh}body.nav #side 
 </div>
 <div id="map"></div><div id="toast" hidden></div><div id="cross"></div>
 <div id="top">
+<select id="blk" aria-label="블록 선택"><option value="6">전체 블록</option><option value="0">을지 블록</option><option value="1">신사 블록</option><option value="2">신동아 블록</option><option value="3">반포·잠원 블록</option><option value="4">논현 블록</option><option value="5">강남·서초 블록</option></select>
 <button class="chip on" data-k="1">① 신사동</button><button class="chip on" data-k="2">② 논현 북</button><button class="chip on" data-k="3">③ 잠원 북</button><button class="chip on" data-k="4a">④A 영동시장</button><button class="chip on" data-k="4b">④B 논현1동</button><button class="chip on" data-k="4c">④C 논현초</button><button class="chip on" data-k="4d">④D 거평</button><button class="chip on" data-k="5">⑤ 반포</button><button class="chip on" data-k="6a">⑥A 역삼 서</button><button class="chip on" data-k="6b">⑥B 역삼 동</button><button class="chip on" data-k="7a">⑦A 서초4동</button><button class="chip on" data-k="7b">⑦B 강남역 서</button>
 <button class="chip dark" id="study">이름 보기</button>
 <span id="hd" hidden></span><span id="hfs" hidden>🎙 듣는 중</span><span id="stat">위치 찾는 중…</span>
 </div>
-<div id="side"><button id="follow" class="on">내 위치</button><button id="speak">음성</button><button id="rad">10m</button><button id="owb">일방</button><button id="nav">길찾기</button><button id="hf">🎙</button><button id="rdl" onclick="location.href='./?road'">대로</button><button id="menu">메뉴</button></div>
+<div id="side"><button id="follow" class="on">내 위치</button><button id="speak">음성</button><button id="rad">10m</button><button id="owb">일방</button><button id="nav">길찾기</button><button id="hf">🎙</button><button id="rdl">대로</button><button id="menu">메뉴</button></div>
 <div id="navp" hidden><div class="nh"><b id="nt">길찾기 연습</b><button id="nx">접기</button></div>
 <div id="ns">말하거나 적어 보세요 — "35번", "송탄부대찌개", "신논현역에서 삼정호텔까지", "랜덤". 핀을 눌러도 목적지가 돼요.</div>
 <div class="row"><button id="mic">🎤 말하기</button><input id="nq" placeholder="목적지 또는 A에서 B까지" autocomplete="off"><button id="ngo">찾기</button></div>
@@ -92,6 +94,7 @@ function roadInit(){
  body.rd{margin:0;font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif}
  body.rd #rmap{position:fixed;inset:0}
  #rbar{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;z-index:5;display:flex;flex-wrap:wrap;gap:6px}
+ #rbar select{border:2px solid #7c3aed!important;max-width:48vw}
  #rbar button,#rbar select{min-height:40px;border:1px solid #d4d4d8;background:#fff;border-radius:999px;padding:0 12px;font-size:14px;font-weight:700;box-shadow:0 1px 4px #0002;color:#111}
  #rbar button.on{background:#111;color:#fff;border-color:#111}
  #rinfo{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;background:#fff;border-radius:16px;box-shadow:0 -2px 14px #0003;padding:10px 12px;font-size:15px}
@@ -136,11 +139,11 @@ function roadInit(){
   {"n":"논현 블록 (영동시장~거평)","p":[[37.50993,127.021987],[37.508643,127.022307],[37.508436,127.022358],[37.507301,127.022875],[37.5049,127.024041],[37.50469,127.024149],[37.504515,127.024297],[37.504398,127.024518],[37.504356,127.024779],[37.504398,127.02504],[37.505391,127.028484],[37.505975,127.030417],[37.506903,127.033428],[37.50702,127.033649],[37.507195,127.033797],[37.507555,127.034011],[37.507762,127.034062],[37.507969,127.034011],[37.509459,127.03332],[37.510445,127.032855],[37.512745,127.031636],[37.513076,127.031442],[37.513251,127.031294],[37.513741,127.030754],[37.513858,127.030533],[37.5139,127.030272],[37.513858,127.030011],[37.513185,127.027166],[37.511624,127.023768],[37.511125,127.022726],[37.511008,127.022505],[37.510833,127.022357],[37.510137,127.022038]]},
   {"n":"강남·서초 블록 (역삼·서초)","p":[[37.502885,127.019753],[37.502295,127.019824],[37.502088,127.019875],[37.500955,127.0202],[37.497139,127.021984],[37.496964,127.022132],[37.496847,127.022353],[37.496805,127.022614],[37.496999,127.02448],[37.497041,127.024741],[37.497321,127.026468],[37.498596,127.030985],[37.500524,127.036344],[37.500641,127.036565],[37.500816,127.036713],[37.503174,127.037318],[37.503381,127.037369],[37.503588,127.037318],[37.503763,127.03717],[37.506869,127.034273],[37.506986,127.034052],[37.507263,127.033368],[37.507305,127.033107],[37.507263,127.032846],[37.507196,127.032521],[37.506432,127.029866],[37.503822,127.021266],[37.503384,127.020173],[37.503267,127.019952],[37.503092,127.019804]]},
   {n:'전체 보기',p:null}];
- let sec=LS('rSec2')??0;if(sec>=SECS.length)sec=0;$('rsec').innerHTML=SECS.map((s,i)=>`<option value="${i}" ${i==sec?'selected':''}>${s.n}</option>`).join('');
+ let sec=LS('rSec2')??0;{const q=new URLSearchParams(location.search).get('sec');if(q!==null&&q!=='')sec=+q}if(!(sec>=0&&sec<SECS.length))sec=0;$('rsec').innerHTML=SECS.map((s,i)=>`<option value="${i}" ${i==sec?'selected':''}>${s.n.split(' (')[0]}</option>`).join('');
  const map=new K.Map($('rmap'),{center:new K.LatLng(37.5175,127.0345),level:4});
  let poly=null;function showSec(i){sec=i;LS('rSec2',i);draw();if(poly){poly.setMap(null);poly=null}const s=SECS[i];if(!s.p)return;
   poly=new K.Polygon({path:s.p.map(c=>new K.LatLng(c[0],c[1])),strokeWeight:4,strokeColor:'#7c3aed',strokeOpacity:.9,strokeStyle:'dash',fillColor:'#7c3aed',fillOpacity:.05});poly.setMap(map);
-  const b=new K.LatLngBounds();s.p.forEach(c=>b.extend(new K.LatLng(c[0],c[1])));follow=false;$('bMe').classList.remove('on');map.setBounds(b,70,20,150,20);const la=s.p.map(c=>c[0]),ln=s.p.map(c=>c[1]);for(let i=Math.floor(Math.min(...la)/TS);i<=Math.floor(Math.max(...la)/TS);i++)for(let j=Math.floor(Math.min(...ln)/TS);j<=Math.floor(Math.max(...ln)/TS);j++)loadTile(i,j)}
+  const b=new K.LatLngBounds();s.p.forEach(c=>b.extend(new K.LatLng(c[0],c[1])));follow=false;$('bMe').classList.remove('on');map.setBounds(b,70,20,150,20);if(map.getLevel()>5)map.setLevel(5);const la=s.p.map(c=>c[0]),ln=s.p.map(c=>c[1]);for(let i=Math.floor(Math.min(...la)/TS);i<=Math.floor(Math.max(...la)/TS);i++)for(let j=Math.floor(Math.min(...ln)/TS);j<=Math.floor(Math.max(...ln)/TS);j++)loadTile(i,j)}
  $('rsec').onchange=e=>showSec(+e.target.value);
  // ---- toggles
  const T={tr:false,mj:true,ow:true,ix:true,rs:true,only:true};
@@ -333,6 +336,13 @@ function init(){
  $('dk').onclick=()=>result(false,'');
  $('sk').onclick=()=>{const p=cur;cur=null;if(p)paint(p);$('qt').textContent='근처 핀을 기다리는 중';$('qs').textContent='';$('qrow').hidden=true;$('fb').textContent=''};
  document.querySelectorAll('.chip[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;ks.has(k)?ks.delete(k):ks.add(k);b.classList.toggle('on');LS('ks3',[...ks]);paintAll();status()});
+ const BLKG=[[],['1'],['2'],['3','5'],['4a','4b','4c','4d'],['6a','6b','7a','7b'],['1','2','3','4a','4b','4c','4d','5','6a','6b','7a','7b']];
+ const blkSel=$('blk');blkSel.value=String(LS('blk')??6);
+ blkSel.onchange=()=>{const v=+blkSel.value;LS('blk',v);ks=new Set(BLKG[v]);document.querySelectorAll('.chip[data-k]').forEach(b=>b.classList.toggle('on',ks.has(b.dataset.k)));LS('ks3',[...ks]);paintAll();status();
+  follow=false;$('follow').classList.remove('on');
+  if(v===0){map.setLevel(4);map.setCenter(new K.LatLng(37.5176,127.0350));toast('을지 블록은 아직 저장된 핀이 없어요. 오른쪽 "대로" 버튼으로 골목·일방통행을 볼 수 있어요.');return}
+  const bd=new K.LatLngBounds();PINS.forEach(p=>{if(ks.has(p.k)&&pos(p)){const q=pos(p);bd.extend(new K.LatLng(q[0],q[1]))}});map.setBounds(bd,90,30,40,30)};
+ $('rdl').onclick=()=>{location.href='./?road&sec='+blkSel.value};
  const nb=()=>{$('study').textContent=names?'이름 숨기기':'이름 보기';$('study').classList.toggle('on',names)};nb();$('study').onclick=()=>{names=!names;LS('names',names);nb();paintAll()};
  $('follow').onclick=()=>{follow=!follow;$('follow').classList.toggle('on',follow);if(follow&&me)map.panTo(new K.LatLng(me[0],me[1]))};
  K.event.addListener(map,'dragstart',()=>{follow=false;$('follow').classList.remove('on')});
