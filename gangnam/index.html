@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #tools button{width:46px;height:46px;border-radius:14px;background:#fff;box-shadow:0 2px 10px #0f172a26;font-size:12px;font-weight:800;line-height:1.1}
 #tools button.on{background:var(--acc);color:#fff}
 /* sheet */
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #0f172a22;display:flex;flex-direction:column;max-height:62vh;transition:max-height .25s}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #0f172a22;display:flex;flex-direction:column;max-height:46vh;transition:max-height .25s}
 #sheet.min{max-height:96px}
 #grab{padding:8px 0 4px;display:flex;justify-content:center;cursor:pointer}#grab i{width:40px;height:5px;border-radius:3px;background:#cbd5e1}
 #sbody{overflow:auto;padding:0 14px calc(14px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
@@ -52,6 +52,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* map overlays */
 .bl{color:#fff;font-weight:900;font-size:15px;padding:7px 11px 6px;border-radius:12px;text-align:center;box-shadow:0 3px 10px #0004;border:2px solid #fff;white-space:nowrap;cursor:pointer;line-height:1.15}
 .bl small{display:block;font-size:11px;font-weight:700;opacity:.92}
+.zf .bl{font-size:12px;padding:4px 7px 3px;border-radius:9px}.zf .bl small{display:none}.zf .rl{display:none}.zf .stn{padding:2px}.zf .stn span{display:none}.zm .rl{font-size:11px}
 .rl{background:#0f172ad9;color:#fff;font-weight:800;font-size:12px;padding:4px 8px;border-radius:7px;white-space:nowrap}
 .stn{display:flex;align-items:center;gap:4px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:2px 8px 2px 2px;font-weight:800;font-size:12px;white-space:nowrap;box-shadow:0 1px 4px #0003}
 .stn b{background:var(--ink);color:#fff;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
@@ -135,7 +136,7 @@ const mk=(cls,html)=>{const d=document.createElement('div');d.className=cls;d.in
 function init(){K=kakao.maps;gc=new K.services.Geocoder();ps=new K.services.Places();
  map=new K.Map($('map'),{center:new K.LatLng(37.512,127.037),level:6});
  K.event.addListener(map,'dragstart',()=>{if(DRV.on){DRV.follow=false;$('tMe').classList.remove('on')}});
- K.event.addListener(map,'zoom_changed',()=>{if(ST.view==='block')drawOw()});
+ K.event.addListener(map,'zoom_changed',()=>{zcls();if(ST.view==='block')drawOw()});zcls();
  drawBase();route();
  window.addEventListener('popstate',route);
  $('back').onclick=()=>go('');
@@ -148,6 +149,8 @@ function init(){K=kakao.maps;gc=new K.services.Geocoder();ps=new K.services.Plac
  $('mic').onclick=()=>HF.toggle();
  new ResizeObserver(place).observe($('sheet'));place();
 }
+function zcls(){const lv=map.getLevel();document.body.classList.toggle('zf',lv>=6);document.body.classList.toggle('zm',lv===5)}
+function fitTo(pts,extra){const bd=new K.LatLngBounds();pts.forEach(c=>bd.extend(new K.LatLng(c[0],c[1])));requestAnimationFrame(()=>{const h=$('sheet').classList.contains('min')?96:$('sheet').getBoundingClientRect().height;map.setBounds(bd,76,14,h+10,14)})}
 function place(){const h=$('sheet').getBoundingClientRect().height;$('tools').style.bottom=(h+12)+'px';$('mic').style.bottom=(h+14)+'px'}
 function go(h){if(('#'+h)!==location.hash){history.pushState(null,'','#'+h)}route()}
 function route(){const h=decodeURIComponent(location.hash.slice(1));if(h&&BL[h])openBlock(h);else openHome()}
@@ -155,7 +158,7 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));if(h&&BL[h])
 function drawBase(){clr(L_base);
  ROADS.forEach(([n,pts])=>{if(pts.length<2)return;const l=new K.Polyline({path:pts.map(c=>new K.LatLng(c[0],c[1])),strokeWeight:6,strokeColor:'#0f172a',strokeOpacity:.38,zIndex:1});l.setMap(map);L_base.push(l);
   for(let i=0;i<pts.length-1;i+=2){const a=pts[i],b=pts[i+1];ov(L_base,[(a[0]+b[0])/2,(a[1]+b[1])/2],mk('rl',n),4)}});
- STNS.forEach(([n,nm,la,ln])=>ov(L_base,[la,ln],mk('stn',`<b>${n}</b>${nm}`),5));}
+ STNS.forEach(([n,nm,la,ln])=>ov(L_base,[la,ln],mk('stn',`<b>${n}</b><span>${nm}</span>`),5));}
 // ---------- 홈: 블록 지도 ----------
 function prog(id){const L=byBlock[id]||[];if(!L.length)return 0;return L.filter(p=>known.has(p.n)).length/L.length}
 function openHome(){ST.view='home';ST.blk=null;$('back').hidden=true;$('dot').style.background='var(--ink)';$('tb').textContent='강남 블록 지도';
@@ -164,11 +167,11 @@ function openHome(){ST.view='home';ST.blk=null;$('back').hidden=true;$('dot').st
  BLOCKS.forEach(b=>{const pg=new K.Polygon({path:b.p.map(c=>new K.LatLng(c[0],c[1])),strokeWeight:2,strokeColor:b.c,strokeOpacity:.95,fillColor:b.c,fillOpacity:.2,zIndex:0});pg.setMap(map);L_view.push(pg);
   K.event.addListener(pg,'click',()=>go(b.id));
   const n=(byBlock[b.id]||[]).length;const e=mk('bl',`${esc(b.short)}<small>${n?n+'곳 · '+Math.round(prog(b.id)*100)+'%':'핀 없음'}</small>`);e.style.background=b.c;e.onclick=()=>go(b.id);ov(L_view,b.center,e,6)});
- const bd=new K.LatLngBounds();BLOCKS.forEach(b=>b.p.forEach(c=>bd.extend(new K.LatLng(c[0],c[1]))));if(!DRV.on)map.setBounds(bd,80,20,Math.min(innerHeight*0.45,360),20);
  let h='';for(let r=0;r<5;r++){const L=BLOCKS.filter(b=>b.row===r);if(!L.length)continue;h+=`<div class="sec">${ROWN[r]}</div><div class="grid">`+L.map(b=>{const n=(byBlock[b.id]||[]).length,p=prog(b.id);return `<button class="bc${n?'':' empty'}" data-b="${b.id}"><span class="sw" style="background:${b.c}"></span><span style="flex:1;min-width:0"><b>${esc(b.short)}</b><small>${n?n+'곳 · 외움 '+Math.round(p*100)+'%':'핀 없음 · 골목만'}</small>${n?`<span class="pg" style="display:block"><i style="width:${p*100}%"></i></span>`:''}</span></button>`}).join('')+'</div>'}
  h+=`<p class="note">큰길로 나눈 칸이 블록이에요. 블록을 누르면 그 안의 핀과 일방통행만 보여요. <b>운전</b>을 누르면 지금 있는 블록과 근처 핀, 일방통행을 음성으로 알려줘요.</p>`;
  $('sbody').innerHTML=h;$('sheet').classList.remove('min');$('sbody').scrollTop=0;
- $('sbody').querySelectorAll('.bc').forEach(x=>x.onclick=()=>go(x.dataset.b));}
+ $('sbody').querySelectorAll('.bc').forEach(x=>x.onclick=()=>go(x.dataset.b));
+ if(!DRV.on)fitTo(BLOCKS.flatMap(b=>b.p));}
 // ---------- 블록 화면 ----------
 let pinEl={};
 function openBlock(id){const b=BL[id];ST.view='block';ST.blk=id;ST.sel=null;$('back').hidden=false;$('dot').style.background=b.c;$('tb').textContent=b.short+' 블록';
@@ -177,8 +180,7 @@ function openBlock(id){const b=BL[id];ST.view='block';ST.blk=id;ST.sel=null;$('b
  BLOCKS.forEach(x=>{const me=x.id===id;const pg=new K.Polygon({path:x.p.map(c=>new K.LatLng(c[0],c[1])),strokeWeight:me?5:1.5,strokeColor:x.c,strokeOpacity:me?1:.5,strokeStyle:me?'solid':'shortdash',fillColor:me?x.c:'#0f172a',fillOpacity:me?.05:.12,zIndex:0});pg.setMap(map);L_view.push(pg);
   if(!me){K.event.addListener(pg,'click',()=>go(x.id));const e=mk('bl',esc(x.short));e.style.background=x.c;e.style.opacity=.75;e.style.fontSize='12px';e.onclick=()=>go(x.id);ov(L_view,x.center,e,2)}});
  L.forEach(p=>{const e=mk('pn'+(known.has(p.n)?' k':''),`<i style="background:${b.c}">${p.n}</i><span>${esc(p.a)}</span>`);e.onclick=ev=>{ev.stopPropagation();selPin(p,true)};pinEl[p.n]=e;ov(L_view,p.c,e,6,0,0)});
- const bd=new K.LatLngBounds();b.p.forEach(c=>bd.extend(new K.LatLng(c[0],c[1])));if(!DRV.on)map.setBounds(bd,80,16,Math.min(innerHeight*0.5,380),16);
- ST.tab=L.length?(ST.tab==='ow'?'list':ST.tab):'ow';if(ST.tab==='quiz')Q.start();else document.body.classList.toggle('hide',!ST.names);renderTab();loadOw(b).then(drawOw);}
+ ST.tab=L.length?(ST.tab==='ow'?'list':ST.tab):'ow';if(ST.tab==='quiz')Q.start();else document.body.classList.toggle('hide',!ST.names);renderTab();if(!DRV.on)fitTo(b.p);loadOw(b).then(drawOw);}
 function renderTab(){const b=BL[ST.blk],L=byBlock[ST.blk]||[];const t=ST.tab;
  let h=`<div class="tabs"><button data-t="list" class="${t==='list'?'on':''}">목록 ${L.length}</button><button data-t="quiz" class="${t==='quiz'?'on':''}">외우기</button><button data-t="ow" class="${t==='ow'?'on':''}">골목</button></div>`;
  if(t==='list'){h+=L.length?L.map(p=>`<div class="row${ST.sel===p.n?' sel':''}" data-n="${p.n}"><span class="no" style="background:${b.c}">${p.n}</span><span style="min-width:0"><b>${esc(p.a)}</b>${p.b?`<small>${esc(p.b)}</small>`:''}</span><span class="st" style="color:${known.has(p.n)?'var(--ok)':'#cbd5e1'}">${known.has(p.n)?'외움':'—'}</span></div>`).join(''):'<p class="note">이 블록은 아직 저장된 핀이 없어요. 다녀온 목록을 주면 넣을게요. 지금은 골목·일방통행만 볼 수 있어요.</p>'}
@@ -227,7 +229,7 @@ function drawOw(){clr(L_ow);if(!ST.ow||ST.view!=='block')return;const b=BL[ST.bl
 function owDesc(x){return `${x.w.nm||'이름 없는 골목'} · ${dir8((x.b+180)%360)}→${dir8(x.b)}쪽으로만 · ${Math.round(x.len/10)*10}m`}
 function owHTML(){const L=blockOw(ST.blk);const loading=Object.keys(LOADING).length;return `<div id="owList">${loading&&!L.length?'<p class="note">일방통행 정보 받는 중…</p>':L.length?L.map((x,i)=>`<div class="row" data-i="${i}"><span class="no" style="background:#dc2626">➤</span><span><b>${esc(x.w.nm||'이름 없는 골목')}</b><small>${dir8((x.b+180)%360)}에서 ${dir8(x.b)}쪽으로만 · ${Math.round(x.len/10)*10}m</small></span></div>`).join(''):'<p class="note">지도 데이터에 등록된 일방통행이 없어요.</p>'}</div><p class="note">일방통행은 공개 지도(OSM) 기준이라 빠진 골목이 있을 수 있어요. 실제 표지판이 우선이에요.</p>`}
 let owHL=null;function bindOw(){const L=blockOw(ST.blk);$('sbody').querySelectorAll('#owList .row').forEach(r=>r.onclick=()=>{const x=L[+r.dataset.i];if(owHL)owHL.setMap(null);owHL=new K.Polyline({path:x.w.g.map(c=>new K.LatLng(c[0],c[1])),strokeWeight:11,strokeColor:'#2563eb',strokeOpacity:.85,zIndex:4});owHL.setMap(map);
- const bd=new K.LatLngBounds();x.w.g.forEach(c=>bd.extend(new K.LatLng(c[0],c[1])));map.setBounds(bd,120,60,Math.min(innerHeight*0.5,380),60);if(map.getLevel()<2)map.setLevel(2);
+ const bd=new K.LatLngBounds();x.w.g.forEach(c=>bd.extend(new K.LatLng(c[0],c[1])));map.setBounds(bd,120,60,$('sheet').getBoundingClientRect().height+20,60);if(map.getLevel()<2)map.setLevel(2);
  $('sbody').querySelectorAll('#owList .row').forEach(z=>z.classList.toggle('sel',z===r));say(`${x.w.nm||'이름 없는 골목'}, ${dir8((x.b+180)%360)}에서 ${dir8(x.b)}쪽으로만`,true)})}
 
 // ---------- GPS ----------
