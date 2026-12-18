@@ -128,6 +128,9 @@ let speakOn=LS('spk')!==false;
 function voice(){const v=speechSynthesis.getVoices();return v.find(x=>/ko[-_]KR/i.test(x.lang))||v.find(x=>/ko/i.test(x.lang))}
 function say(t,force){stopRead();toast(t);if(!speakOn&&!force)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.05;const v=voice();if(v)u.voice=v;u.onend=u.onerror=()=>HF.resume();HF.pause();speechSynthesis.speak(u)}catch(e){}}
 document.addEventListener('pointerdown',()=>{try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}},{once:true});
+const dq=[];let dqBusy=false;
+function sayD(t,urgent){toast(t);if(!speakOn)return;if(urgent){dq.length=0;try{speechSynthesis.cancel()}catch(e){}dqBusy=false}if(dq.length>=3)dq.shift();dq.push(t);if(!dqBusy)dqNext()}
+function dqNext(){const t=dq.shift();if(!t){dqBusy=false;HF.resume();return}dqBusy=true;try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.08;const v=voice();if(v)u.voice=v;u.onend=u.onerror=()=>dqNext();HF.pause();speechSynthesis.speak(u)}catch(e){dqBusy=false}}
 let readQ=null;function sayList(parts,force){stopRead();readQ={parts:[...parts]};const step=()=>{if(!readQ||!readQ.parts.length){readQ=null;HF.resume();return}const t=readQ.parts.shift();toast(t);if(!speakOn&&!force){readQ=null;return}try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.08;const v=voice();if(v)u.voice=v;u.onend=u.onerror=step;HF.pause();speechSynthesis.speak(u)}catch(e){readQ=null}};try{speechSynthesis.cancel()}catch(e){}step()}
 function stopRead(){readQ=null}
 function readBlock(id,from){const b=BL[id];const c=from||null;let L=[...(byBlock[id]||[])];if(c)L.sort((x,y)=>dist(c,x.c)-dist(c,y.c));if(!L.length){say(b.short+' 블록은 아직 핀이 없어요.',true);return}
@@ -275,17 +278,36 @@ const blockAt=c=>BLOCKS.find(b=>pip(c,b.p))||null;
 // ---------- 운전 모드 ----------
 const DRV={on:false,follow:true,blk:null,said:{},road:'',roadAt:0,
  tick(){const c=ME.c,h=ME.head;const b=blockAt(c);
-  if((b&&b.id)!==this.blk){this.blk=b&&b.id;if(b){const L=(byBlock[b.id]||[]).map(p=>({p,d:dist(c,p.c)})).sort((x,y)=>x.d-y.d);const ow=blockOw(b.id).length;say(`${b.short} 블록 진입. 핀 ${L.length}곳${ow?', 일방통행 '+ow+'개':''}.`+(L.length?' 가까운 곳, '+L.slice(0,3).map(x=>`${x.p.n}번 ${x.p.a}`).join(', ')+'. 전체를 들으려면 "목록"이라고 말하세요.':''));if(ST.blk!==b.id)go(b.id)}}
+  if((b&&b.id)!==this.blk){this.blk=b&&b.id;if(b){const L=(byBlock[b.id]||[]).map(p=>({p,d:dist(c,p.c)})).sort((x,y)=>x.d-y.d);const ow=blockOw(b.id).length;sayD(`${b.short} 블록 진입. 핀 ${L.length}곳${ow?', 일방통행 '+ow+'개':''}.`+(L.length?' 가까운 곳, '+L.slice(0,3).map(x=>`${x.p.n}번 ${x.p.a}`).join(', ')+'. 전체를 들으려면 "목록"이라고 말하세요.':''));if(ST.blk!==b.id)go(b.id)}}
   // 주변 도로명(15초마다)
   if(Date.now()-this.roadAt>15000){this.roadAt=Date.now();try{if(gc)gc.coord2Address(c[1],c[0],(r,s)=>{if(s===K.services.Status.OK&&r[0]){const ra=r[0].road_address;this.road=ra&&ra.road_name?ra.road_name:(r[0].address?r[0].address.region_3depth_name:'')}})}catch(e){}}
   $('hb').textContent=b?b.short+' 블록':'블록 밖';$('hs').textContent=[this.road,h!=null?dir8(h)+'쪽 진행':'',NAV.to?'목적지 '+NAV.to.name+' · '+fmt(dist(c,NAV.to.c)):''].filter(Boolean).join(' · ');
-  // 근처 핀
-  const R=18+Math.min(ME.acc,20)*0.6;let np=null,nd=1e9;(b?byBlock[b.id]||[]:PIN).forEach(p=>{const d=dist(c,p.c);if(d<nd){nd=d;np=p}});
-  if(np&&nd<R&&(!this.said['p'+np.n]||Date.now()-this.said['p'+np.n]>600000)){this.said['p'+np.n]=Date.now();const side=rel(h,bear(c,np.c));say(`${side&&side!=='앞'?side+', ':''}${np.n}번 ${np.a}`);if(ST.view==='block')hl(np.n)}
-  // 일방통행 입구
-  allOw().forEach(w=>{const g=w.g,a=g[0],e=g[g.length-1],k='o'+w.id;if(this.said[k]&&Date.now()-this.said[k]<120000)return;
-   if(h!=null&&dist(c,e)<14){const ib=bear(g[g.length-1],g[g.length-2]);if(Math.abs(((ib-h)+540)%360-180)<55){this.said[k]=Date.now();say(`진입 금지! ${w.nm||'이 골목'}은 일방통행, 들어가면 역방향이에요.`)}}
-   else if(h!=null&&dist(c,a)<14){const ob=bear(g[0],g[1]);const rr=rel(h,ob);if(rr&&rr!=='뒤'){this.said[k]=Date.now();say(`${rr} 골목${w.nm?' '+w.nm:''}, 일방통행, ${dir8(ob)}쪽으로만.`)}}});
+  // 근처 핀 (다시 지나가도 또 알려줌, 다닥다닥이면 주변도 함께)
+  const R=16+Math.min(ME.acc,20)*0.6;const pool=b?byBlock[b.id]||[]:PIN;
+  const near=pool.map(p=>({p,d:dist(c,p.c)})).filter(x=>x.d<R).sort((x,y)=>x.d-y.d);
+  pool.forEach(p=>{const k='p'+p.n;if(this.said[k]&&!this.said[k].away&&dist(c,p.c)>R+25)this.said[k].away=true});
+  const tgt=near.find(x=>{const k=this.said['p'+x.p.n];return !k||(k.away&&Date.now()-k.t>20000)});
+  if(tgt){const p=tgt.p;const grp=pool.filter(q=>q!==p&&dist(q.c,p.c)<28).map(q=>({q,d:dist(q.c,p.c)})).sort((x,y)=>x.d-y.d);
+   [p,...grp.map(x=>x.q)].forEach(q=>{if(dist(c,q.c)<R+15)this.said['p'+q.n]={t:Date.now(),away:false}});
+   const side=rel(h,bear(c,p.c));let t=`${side&&side!=='앞'?side+', ':''}${p.n}번 ${p.a}.`;
+   const same=grp.filter(x=>x.d<8).slice(0,3),next=grp.filter(x=>x.d>=8).slice(0,3);
+   if(same.length)t+=` 같은 건물 ${same.map(x=>x.q.a).join(', ')}.`;if(next.length)t+=` 바로 옆 ${next.map(x=>x.q.a).join(', ')}.`;
+   sayD(t);if(ST.view==='block')hl(p.n)}
+  // 일방통행: 앞쪽 미리 경고 (90~25m) + 입구 바로 앞 경고
+  if(h!=null)allOw().forEach(w=>{const g=w.g,n=g.length;
+   [['e',g[n-1],g[n-2]],['a',g[0],g[1]]].forEach(([kind,pt,nx])=>{const d=dist(c,pt);if(d>95)return;const bp=bear(c,pt);const dh=((bp-h)+540)%360-180;
+    const along=d*Math.cos(dh*RAD),lat=Math.abs(d*Math.sin(dh*RAD));const ab=bear(pt,nx);const turn=((ab-h)+540)%360-180;
+    if(Math.abs(turn)<25&&kind==='a'&&d<10)return; // 이미 그 길 위
+    const sideTxt=Math.abs(turn)<30?'직진 방향':Math.abs(turn)>150?'반대쪽':turn>0?'오른쪽':'왼쪽';
+    const kF='f'+kind+w.id,kN='n'+kind+w.id;
+    if(along>22&&along<95&&lat<16&&(!this.said[kF]||Date.now()-this.said[kF]>90000)){this.said[kF]=Date.now();
+     const m=Math.round(along/10)*10;
+     if(kind==='e')sayD(`${m}미터 앞 ${sideTxt} 골목${w.nm?' '+w.nm:''}은 일방통행 진입 금지예요.`,true);
+     else sayD(`${m}미터 앞 ${sideTxt} 골목${w.nm?' '+w.nm:''}은 일방통행, ${dir8(ab)}쪽으로만 들어갈 수 있어요.`)}
+    if(kind==='e'&&d<14&&Math.abs(((ab-h)+540)%360-180)<55&&(!this.said[kN]||Date.now()-this.said[kN]>60000)){this.said[kN]=Date.now();sayD(`진입 금지! ${w.nm||'이 골목'}은 일방통행, 들어가면 역방향이에요.`,true)}})});
+  // 지금 일방 길을 거꾸로 가는 중
+  if(h!=null){let best=null,bd=1e9;allOw().forEach(w=>{for(let k=1;k<w.g.length;k++){const d=segD(c,w.g[k-1],w.g[k]);if(d<bd){bd=d;best={w,b:bear(w.g[k-1],w.g[k])}}}});
+   if(best&&bd<7&&Math.abs(((h-best.b)+540)%360-180)>130&&(!this.said.wrong||Date.now()-this.said.wrong>30000)){this.said.wrong=Date.now();sayD(`역방향이에요! 이 길은 ${dir8(best.b)}쪽으로만 가는 일방통행이에요.`,true)}}
   NAV.tick()}};
 function driveOn(){DRV.on=true;DRV.follow=true;document.body.classList.add('drive');$('driveBtn').classList.add('on');$('driveBtn').textContent='운전 끝';$('tMe').classList.add('on');startGPS();wake();if(!speakOn){speakOn=true;LS('spk',true);$('tSpk').classList.add('on')}
  $('sheet').classList.add('min');map.setLevel(3);if(ME.c)map.panTo(new M.LatLng(ME.c[0],ME.c[1]));
