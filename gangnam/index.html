@@ -293,18 +293,20 @@ const DRV={on:false,follow:true,blk:null,said:{},road:'',roadAt:0,
    const same=grp.filter(x=>x.d<8).slice(0,3),next=grp.filter(x=>x.d>=8).slice(0,3);
    if(same.length)t+=` 같은 건물 ${same.map(x=>x.q.a).join(', ')}.`;if(next.length)t+=` 바로 옆 ${next.map(x=>x.q.a).join(', ')}.`;
    sayD(t);if(ST.view==='block')hl(p.n)}
-  // 일방통행: 앞쪽 미리 경고 (90~25m) + 입구 바로 앞 경고
-  if(h!=null)allOw().forEach(w=>{const g=w.g,n=g.length;
-   [['e',g[n-1],g[n-2]],['a',g[0],g[1]]].forEach(([kind,pt,nx])=>{const d=dist(c,pt);if(d>95)return;const bp=bear(c,pt);const dh=((bp-h)+540)%360-180;
-    const along=d*Math.cos(dh*RAD),lat=Math.abs(d*Math.sin(dh*RAD));const ab=bear(pt,nx);const turn=((ab-h)+540)%360-180;
-    if(Math.abs(turn)<25&&kind==='a'&&d<10)return; // 이미 그 길 위
-    const sideTxt=Math.abs(turn)<30?'직진 방향':Math.abs(turn)>150?'반대쪽':turn>0?'오른쪽':'왼쪽';
-    const kF='f'+kind+w.id,kN='n'+kind+w.id;
-    if(along>22&&along<95&&lat<16&&(!this.said[kF]||Date.now()-this.said[kF]>90000)){this.said[kF]=Date.now();
-     const m=Math.round(along/10)*10;
-     if(kind==='e')sayD(`${m}미터 앞 ${sideTxt} 골목${w.nm?' '+w.nm:''}은 일방통행 진입 금지예요.`,true);
-     else sayD(`${m}미터 앞 ${sideTxt} 골목${w.nm?' '+w.nm:''}은 일방통행, ${dir8(ab)}쪽으로만 들어갈 수 있어요.`)}
-    if(kind==='e'&&d<14&&Math.abs(((ab-h)+540)%360-180)<55&&(!this.said[kN]||Date.now()-this.said[kN]>60000)){this.said[kN]=Date.now();sayD(`진입 금지! ${w.nm||'이 골목'}은 일방통행, 들어가면 역방향이에요.`,true)}})});
+  // 일방통행: 앞 교차로 미리 경고 (95~22m), 교차로마다 한 번에 묶어서
+  if(h!=null){const J=[];allOw().forEach(w=>{const g=w.g,n=g.length;
+    [['e',g[n-1],g[n-2]],['a',g[0],g[1]]].forEach(([kind,pt,nx])=>{const d=dist(c,pt);if(d>95)return;const dh=((bear(c,pt)-h)+540)%360-180;
+     const along=d*Math.cos(dh*RAD),lat=Math.abs(d*Math.sin(dh*RAD));if(along<22||along>95||lat>16)return;
+     const turn=((bear(pt,nx)-h)+540)%360-180;if(Math.abs(turn)>150)return;const side=Math.abs(turn)<35?'직진':turn>0?'오른쪽':'왼쪽';
+     let j=J.find(x=>dist(x.pt,pt)<14);if(!j){j={pt,along,ban:new Set(),ok:new Set(),nm:new Set()};J.push(j)}
+     (kind==='e'?j.ban:j.ok).add(side);if(w.nm)j.nm.add(w.nm)})});
+   J.forEach(j=>{j.ok.forEach(x=>{if(j.ban.has(x))j.ok.delete(x)});if(!j.ban.size)return;const key='J'+j.pt.map(v=>v.toFixed(4)).join();
+    if(this.said[key]&&Date.now()-this.said[key]<90000)return;this.said[key]=Date.now();const m=Math.round(j.along/10)*10;
+    const order=['왼쪽','직진','오른쪽'];const ban=order.filter(x=>j.ban.has(x)),ok=order.filter(x=>j.ok.has(x));
+    sayD(`${m}미터 앞 ${ban.map(x=>x==='직진'?'직진':x+' 골목').join(', ')} 일방통행 진입 금지.`+(ok.length?` ${ok.map(x=>x==='직진'?'직진':x).join(', ')}은 가능.`:'')+(j.nm.size?` ${[...j.nm][0]}.`:''),true)});
+   // 입구 바로 앞 마지막 경고
+   allOw().forEach(w=>{const g=w.g,n=g.length,e=g[n-1];if(dist(c,e)>=14)return;const ab=bear(e,g[n-2]);if(Math.abs(((ab-h)+540)%360-180)>=55)return;const kN='n'+w.id;
+    if(this.said[kN]&&Date.now()-this.said[kN]<60000)return;this.said[kN]=Date.now();sayD(`진입 금지! ${w.nm||'이 골목'}은 일방통행이에요.`,true)})}
   // 지금 일방 길을 거꾸로 가는 중
   if(h!=null){let best=null,bd=1e9;allOw().forEach(w=>{for(let k=1;k<w.g.length;k++){const d=segD(c,w.g[k-1],w.g[k]);if(d<bd){bd=d;best={w,b:bear(w.g[k-1],w.g[k])}}}});
    if(best&&bd<7&&Math.abs(((h-best.b)+540)%360-180)>130&&(!this.said.wrong||Date.now()-this.said.wrong>30000)){this.said.wrong=Date.now();sayD(`역방향이에요! 이 길은 ${dir8(best.b)}쪽으로만 가는 일방통행이에요.`,true)}}
