@@ -126,8 +126,12 @@ function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';cle
 // ---------- 음성 ----------
 let speakOn=LS('spk')!==false;
 function voice(){const v=speechSynthesis.getVoices();return v.find(x=>/ko[-_]KR/i.test(x.lang))||v.find(x=>/ko/i.test(x.lang))}
-function say(t,force){toast(t);if(!speakOn&&!force)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.05;const v=voice();if(v)u.voice=v;u.onend=u.onerror=()=>HF.resume();HF.pause();speechSynthesis.speak(u)}catch(e){}}
+function say(t,force){stopRead();toast(t);if(!speakOn&&!force)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.05;const v=voice();if(v)u.voice=v;u.onend=u.onerror=()=>HF.resume();HF.pause();speechSynthesis.speak(u)}catch(e){}}
 document.addEventListener('pointerdown',()=>{try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}},{once:true});
+let readQ=null;function sayList(parts,force){stopRead();readQ={parts:[...parts]};const step=()=>{if(!readQ||!readQ.parts.length){readQ=null;HF.resume();return}const t=readQ.parts.shift();toast(t);if(!speakOn&&!force){readQ=null;return}try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.08;const v=voice();if(v)u.voice=v;u.onend=u.onerror=step;HF.pause();speechSynthesis.speak(u)}catch(e){readQ=null}};try{speechSynthesis.cancel()}catch(e){}step()}
+function stopRead(){readQ=null}
+function readBlock(id,from){const b=BL[id];const c=from||null;let L=[...(byBlock[id]||[])];if(c)L.sort((x,y)=>dist(c,x.c)-dist(c,y.c));if(!L.length){say(b.short+' 블록은 아직 핀이 없어요.',true);return}
+ const parts=[`${b.short} 블록, 핀 ${L.length}곳${c?', 가까운 순서':', 북쪽부터'}.`];for(let i=0;i<L.length;i+=6)parts.push(L.slice(i,i+6).map(p=>`${p.n}번 ${p.a}`).join(', ')+'.');parts.push('끝.');sayList(parts,true)}
 let wl=null;async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&DRV.on)wake()});
 
@@ -206,11 +210,13 @@ function openBlock(id){const b=BL[id];ST.view='block';ST.blk=id;ST.sel=null;$('b
  ST.tab=L.length?(ST.tab==='ow'?'list':ST.tab):'ow';if(ST.tab==='quiz')Q.start();else document.body.classList.toggle('hide',!ST.names);renderTab();if(!DRV.on)fitTo(b.p);loadOw(b).then(drawOw);}
 function renderTab(){const b=BL[ST.blk],L=byBlock[ST.blk]||[];const t=ST.tab;
  let h=`<div class="tabs"><button data-t="list" class="${t==='list'?'on':''}">목록 ${L.length}</button><button data-t="quiz" class="${t==='quiz'?'on':''}">외우기</button><button data-t="ow" class="${t==='ow'?'on':''}">골목</button></div>`;
+ if(t==='list'&&L.length)h+=`<button class="chip on" id="readAll" style="width:100%;padding:12px;margin-bottom:6px;font-size:15px">🔊 이 블록 전체 읽어주기 (${L.length}곳)</button>`;
  if(t==='list'){h+=L.length?L.map(p=>`<div class="row${ST.sel===p.n?' sel':''}" data-n="${p.n}"><span class="no" style="background:${b.c}">${p.n}</span><span style="min-width:0"><b>${esc(p.a)}</b>${p.b?`<small>${esc(p.b)}</small>`:''}</span><span class="st" style="color:${known.has(p.n)?'var(--ok)':'#cbd5e1'}">${known.has(p.n)?'외움':'—'}</span></div>`).join(''):'<p class="note">이 블록은 아직 저장된 핀이 없어요. 다녀온 목록을 주면 넣을게요. 지금은 골목·일방통행만 볼 수 있어요.</p>'}
  if(t==='quiz')h+=quizHTML();
  if(t==='ow')h+=owHTML();
  $('sbody').innerHTML=h;
  $('sbody').querySelectorAll('.tabs button').forEach(x=>x.onclick=()=>{ST.tab=x.dataset.t;if(ST.tab==='quiz')Q.start();else{Q.cur=null;hl(null);document.body.classList.toggle('hide',!ST.names)}renderTab()});
+ if(t==='list'&&$('readAll'))$('readAll').onclick=()=>{if(readQ){stopRead();try{speechSynthesis.cancel()}catch(e){}return}readBlock(ST.blk,ME.c&&blockAt(ME.c)&&blockAt(ME.c).id===ST.blk?ME.c:null)};
  if(t==='list')$('sbody').querySelectorAll('.row').forEach(x=>x.onclick=()=>selPin(PIN.find(p=>p.n==x.dataset.n),true,true));
  if(t==='quiz')bindQuiz();if(t==='ow')bindOw();}
 function hl(n){Object.entries(pinEl).forEach(([k,e])=>e.classList.toggle('hl',+k===n))}
@@ -269,7 +275,7 @@ const blockAt=c=>BLOCKS.find(b=>pip(c,b.p))||null;
 // ---------- 운전 모드 ----------
 const DRV={on:false,follow:true,blk:null,said:{},road:'',roadAt:0,
  tick(){const c=ME.c,h=ME.head;const b=blockAt(c);
-  if((b&&b.id)!==this.blk){this.blk=b&&b.id;if(b){say(`${b.short} 블록`);if(ST.blk!==b.id)go(b.id)}}
+  if((b&&b.id)!==this.blk){this.blk=b&&b.id;if(b){const L=(byBlock[b.id]||[]).map(p=>({p,d:dist(c,p.c)})).sort((x,y)=>x.d-y.d);const ow=blockOw(b.id).length;say(`${b.short} 블록 진입. 핀 ${L.length}곳${ow?', 일방통행 '+ow+'개':''}.`+(L.length?' 가까운 곳, '+L.slice(0,3).map(x=>`${x.p.n}번 ${x.p.a}`).join(', ')+'. 전체를 들으려면 "목록"이라고 말하세요.':''));if(ST.blk!==b.id)go(b.id)}}
   // 주변 도로명(15초마다)
   if(Date.now()-this.roadAt>15000){this.roadAt=Date.now();try{if(gc)gc.coord2Address(c[1],c[0],(r,s)=>{if(s===K.services.Status.OK&&r[0]){const ra=r[0].road_address;this.road=ra&&ra.road_name?ra.road_name:(r[0].address?r[0].address.region_3depth_name:'')}})}catch(e){}}
   $('hb').textContent=b?b.short+' 블록':'블록 밖';$('hs').textContent=[this.road,h!=null?dir8(h)+'쪽 진행':'',NAV.to?'목적지 '+NAV.to.name+' · '+fmt(dist(c,NAV.to.c)):''].filter(Boolean).join(' · ');
@@ -333,10 +339,11 @@ const HF={on:false,rec:null,paused:false,t:null,want:null,q:null,score:[0,0],
   r.onend=()=>{if(this.on&&!this.paused&&this.rec===r)this.t=setTimeout(()=>this.listen(),250)};try{r.start()}catch(e){this.t=setTimeout(()=>this.listen(),800)}}};
 const has=(t,re)=>re.test(t.replace(/\s/g,''));
 function cmd(alts){const t=alts[0],all=alts.join(' ');toast('🎙 "'+t+'"');
- if(has(all,/그만|멈춰|정지|취소|끝내/)){if(HF.q){const s=HF.score;HF.q=null;say(`퀴즈 끝. ${s[0]}개 맞고 ${s[1]}개 틀렸어요.`)}else if(NAV.to){NAV.stop()}else say('네.');HF.want=null;return}
- if(has(all,/도움말|명령어/)){say('이렇게 말하세요. 삼정호텔 안내해줘. 삼정호텔 가자. 다음 안내. 주변. 일방통행. 퀴즈. 힌트. 패스. 그만.');return}
+ if(has(all,/그만|멈춰|정지|취소|끝내/)){if(readQ){stopRead();try{speechSynthesis.cancel()}catch(e){}HF.resume();return}if(HF.q){const s=HF.score;HF.q=null;say(`퀴즈 끝. ${s[0]}개 맞고 ${s[1]}개 틀렸어요.`)}else if(NAV.to){NAV.stop()}else say('네.');HF.want=null;return}
+ if(has(all,/도움말|명령어/)){say('이렇게 말하세요. 목록. 삼정호텔 안내해줘. 삼정호텔 가자. 다음 안내. 주변. 일방통행. 퀴즈. 힌트. 패스. 그만.');return}
  if(HF.want==='dest'){HF.want=null;dest(t,true);return}
  if(HF.q){if(has(all,/패스|모르겠|몰라/))return voiceAnswer(null);if(has(all,/힌트|첫글자/)){const a=HF.q.a.replace(/\s/g,'');say(`첫 글자 ${a[0]}, ${a.length}글자.`);return}if(has(all,/다시|뭐라고/))return askQ(HF.q);if(!has(all,/퀴즈|주변|일방|안내|가자/))return voiceAnswer(alts)}
+ if(has(all,/목록|전체|뭐있어|뭐가있|읽어|읊어/)){const c=ME.c;const b=(c&&blockAt(c))||BL[ST.blk];if(!b)return say('블록 안에서 말해 주세요.');return readBlock(b.id,c)}
  if(has(all,/퀴즈|문제/))return startVQ();
  if(has(all,/일방|골목|주변|여기어디|무슨길/))return around();
  if(has(all,/다음안내|다음은|어디서꺾/))return NAV.next();
