@@ -35,17 +35,39 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #chips button small{color:#94a3b8;font-weight:700;font-size:11px}
 #chips button.on{color:#fff}#chips button.on small{color:#ffffffcc}#chips button.on i{background:#fff!important}
 body.drive #chips{display:none}
-/* 오른쪽 위 레이어 버튼 */
-#tools{position:fixed;right:10px;top:calc(112px + env(safe-area-inset-top));z-index:9;display:flex;flex-direction:column;gap:8px}
-#tools button{width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0f172a33;font-size:11px;font-weight:800;line-height:1.05;color:#334155}
-#tools button.on{color:var(--acc);box-shadow:0 0 0 2px var(--acc),0 2px 8px #0f172a33}
-body.drive #tools{top:calc(150px + env(safe-area-inset-top))}
-/* 아래 떠있는 버튼: 내 위치(왼쪽) · 운전(오른쪽) */
-#tMe{position:fixed;left:10px;z-index:9;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0f172a33;font-size:22px;color:#334155;transition:bottom .25s}
-#tMe.on{color:var(--acc)}
-#driveBtn{position:fixed;right:10px;z-index:9;height:52px;min-width:52px;padding:0 16px;border-radius:26px;background:var(--acc);color:#fff;font-weight:900;font-size:15px;box-shadow:0 4px 14px #2563eb66;display:flex;align-items:center;gap:6px;transition:bottom .25s}
-#driveBtn::before{content:"➤";font-size:18px}
-#driveBtn.on{background:var(--bad);box-shadow:0 4px 14px #dc262666}
+/* 설정 팝오버 */
+#opts{position:fixed;right:10px;top:calc(66px + env(safe-area-inset-top));z-index:12;background:#fff;border-radius:14px;box-shadow:0 6px 24px #0f172a33;padding:6px;display:none;min-width:190px}
+#opts.open{display:block}
+#opts button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 12px;border-radius:10px;font-size:15px;font-weight:700;color:#1e293b}
+#opts button::after{content:"";width:38px;height:22px;border-radius:11px;background:#e2e8f0;box-shadow:inset -16px 0 0 2px #fff,inset 0 0 0 2px #e2e8f0;transition:.15s}
+#opts button.on::after{background:var(--acc);box-shadow:inset 16px 0 0 2px var(--acc),inset 0 0 0 2px var(--acc)}
+#opts button:active{background:#f1f5f9}
+/* 아래 오른쪽: 내 위치 + 주행 시작 */
+#fab{position:fixed;right:12px;z-index:9;display:flex;flex-direction:column;align-items:flex-end;gap:10px;transition:bottom .25s}
+#tMe{width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 3px 12px #0f172a40;display:flex;align-items:center;justify-content:center}
+#tMe svg{width:26px;height:26px}#tMe.on svg circle{fill:var(--acc)}
+#driveBtn{height:54px;padding:0 20px;border-radius:27px;background:var(--acc);color:#fff;font-weight:900;font-size:16px;box-shadow:0 6px 16px #2563eb59;display:flex;align-items:center;gap:8px}
+#driveBtn::before{content:"";width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #fff;transform:rotate(45deg) translate(1px,1px)}
+body.drive #fab,body.drive #hdr,body.drive #sheet,body.drive #opts{display:none!important}
+/* ===== 내비 모드 ===== */
+#navTop,#navBot,#reC{display:none}
+body.drive #navTop{display:flex;position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:15;background:#1f2937;color:#fff;border-radius:18px;padding:12px 14px;gap:12px;align-items:center;box-shadow:0 8px 24px #0006}
+#navTop.warn{background:#dc2626}#navTop.pin{background:#0f172a}#navTop.route{background:#047857}
+#nIc{width:58px;height:58px;border-radius:14px;background:#ffffff1f;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;flex:none}
+#nIc.num{background:#fff;color:#0f172a;font-size:22px}
+#nTx{min-width:0;flex:1}
+#nD{font-size:15px;font-weight:800;opacity:.85}#nM{font-size:22px;font-weight:900;line-height:1.2;letter-spacing:-.02em;word-break:keep-all}#nS{font-size:13px;opacity:.8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.drive #navBot{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -6px 20px #0f172a30;padding:12px 14px calc(12px + env(safe-area-inset-bottom));align-items:center;gap:10px}
+#nbB{flex:1;min-width:0}#nbB b{display:flex;align-items:center;gap:7px;font-size:18px}#nbB b i{width:11px;height:11px;border-radius:50%;flex:none}#nbB small{display:block;color:var(--mute);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#navBot button{height:48px;min-width:48px;border-radius:14px;background:#f1f5f9;font-size:15px;font-weight:800;padding:0 12px}
+#navBot #nMic{font-size:20px}#navBot #nMic.on{background:var(--bad);color:#fff}
+#navBot #nEnd{background:#fee2e2;color:var(--bad)}
+body.drive #reC.show{display:flex;position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:15;height:46px;padding:0 16px;border-radius:23px;background:#fff;color:var(--acc);font-weight:900;font-size:15px;align-items:center;gap:6px;box-shadow:0 3px 12px #0f172a40}
+body.drive #mic,body.drive #hud{display:none!important}
+.me{transition:transform .3s}
+body.drive .me{width:40px;height:40px;background:none;border:0;box-shadow:none}
+body.drive .me i{display:none}
+.me svg{display:none}body.drive .me svg{display:block;width:40px;height:40px;filter:drop-shadow(0 2px 4px #0007)}
 /* sheet */
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -4px 20px #0f172a26;display:flex;flex-direction:column;max-height:44vh;transition:max-height .25s}
 #sheet.min{max-height:104px}
@@ -125,10 +147,10 @@ body.drive #mic{display:block}#mic.on{background:var(--bad);animation:pulse 1.4s
 </head>
 <body>
 <div id="map"></div>
-<header id="hdr"><div class="sb"><button id="back" class="ic" hidden aria-label="뒤로">‹</button><button id="menu" class="ic" aria-label="블록 목록">☰</button><div class="sbt" id="sbt"><span class="bp" id="bpill" hidden></span><span class="ph">가게 · 번호 · 주소 검색</span></div><button id="hMic" class="ic" aria-label="음성 명령">🎙</button></div><div id="chips"></div></header>
+<header id="hdr"><div class="sb"><button id="back" class="ic" hidden aria-label="뒤로">‹</button><button id="menu" class="ic" aria-label="블록 목록">☰</button><div class="sbt" id="sbt"><span class="bp" id="bpill" hidden></span><span class="ph">가게 · 번호 · 주소 검색</span></div><button id="hOpt" class="ic" aria-label="설정" style="font-size:19px">⚙</button><button id="hMic" class="ic" aria-label="음성 명령">🎙</button></div><div id="chips"></div></header>
 <div id="hud"><b id="hb">위치 찾는 중…</b><small id="hs"></small></div>
-<div id="srch"><div class="box"><div class="in">🔍<input id="sq" placeholder="가게 이름 · 메모 · 지번 (예: 쥴리, 논현 3, 역삼동 659)" autocomplete="off"><button class="x" id="sx">닫기</button></div><div class="res" id="sres"></div></div></div><div id="tools"><button id="tName" class="on">이름</button><button id="tOw" class="on">일방</button><button id="tSpk">음성</button></div>
-<button id="mic" aria-label="말하기">🎙</button><button id="tMe" aria-label="내 위치">◎</button><button id="driveBtn">운전</button>
+<div id="srch"><div class="box"><div class="in">🔍<input id="sq" placeholder="가게 이름 · 메모 · 지번 (예: 쥴리, 논현 3, 역삼동 659)" autocomplete="off"><button class="x" id="sx">닫기</button></div><div class="res" id="sres"></div></div></div><div id="opts"><button id="tName" class="on">가게 이름 표시</button><button id="tOw" class="on">일방통행 표시</button><button id="tSpk">음성 안내</button></div>
+<button id="mic" aria-label="말하기">🎙</button><div id="fab"><button id="tMe" aria-label="내 위치"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#334155"/><circle cx="12" cy="12" r="8" fill="none" stroke="#334155" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#334155" stroke-width="2"/></svg></button><button id="driveBtn">주행 시작</button></div><div id="navTop"><div id="nIc">↑</div><div id="nTx"><div id="nD"></div><div id="nM">위치 찾는 중…</div><div id="nS"></div></div></div><div id="navBot"><div id="nbB"><b><i id="nbDot"></i><span id="nbT">블록 밖</span></b><small id="nbS"></small></div><button id="nMic">🎙</button><button id="nList">목록</button><button id="nEnd">종료</button></div><button id="reC">◎ 현위치로</button>
 <section id="sheet"><div id="grab"><i></i></div><div class="shd"><span id="dot"></span><div id="ttl"><b id="tb">강남 블록 지도</b><small id="ts"></small></div></div><div id="sbody"></div></section>
 <div id="toast"></div>
 <script>
@@ -201,7 +223,7 @@ const ov=(arr,c,el,z,xa,ya)=>{const o=new M.CustomOverlay({position:new M.LatLng
 const mk=(cls,html)=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;return d};
 function init(){
  map=new M.Map($('map'),{center:new M.LatLng(37.512,127.037),level:6});
- M.event.addListener(map,'dragstart',()=>{if(DRV.on){DRV.follow=false;$('tMe').classList.remove('on')}});
+ M.event.addListener(map,'dragstart',()=>{DRV.follow=false;$('tMe').classList.remove('on');if(DRV.on)$('reC').classList.add('show')});
  M.event.addListener(map,'zoom_changed',()=>{zcls();if(ST.view==='block')drawOw()});zcls();
  drawBase();route();
  window.addEventListener('popstate',route);
@@ -210,14 +232,17 @@ function init(){
  $('tName').onclick=()=>{ST.names=!ST.names;$('tName').classList.toggle('on',ST.names);document.body.classList.toggle('hide',!ST.names)};
  $('tOw').onclick=()=>{ST.ow=!ST.ow;$('tOw').classList.toggle('on',ST.ow);drawOw()};
  $('tSpk').classList.toggle('on',speakOn);$('tSpk').onclick=()=>{speakOn=!speakOn;LS('spk',speakOn);$('tSpk').classList.toggle('on',speakOn);if(speakOn)say('음성 켰어요')};
- $('tMe').onclick=()=>{if(!ME.c){startGPS();toast('위치 찾는 중…');DRV.follow=true;return}DRV.follow=true;$('tMe').classList.add('on');map.panTo(new M.LatLng(ME.c[0],ME.c[1]))};
+ $('tMe').onclick=()=>{DRV.follow=true;$('tMe').classList.add('on');if(!ME.c){startGPS();toast('위치 찾는 중…');return}if(map.getLevel()>3)map.setLevel(3);follow(ME.c,true)};
+ $('reC').onclick=()=>{DRV.follow=true;$('reC').classList.remove('show');if(ME.c){map.setLevel(2);follow(ME.c,true)}};
+ $('nEnd').onclick=()=>driveOff();$('nMic').onclick=()=>HF.toggle();$('nList').onclick=()=>{if(DRV.blk)readBlock(DRV.blk,ME.c);else say('지금은 블록 밖이에요.',true)};
+ $('hOpt').onclick=e=>{e.stopPropagation();$('opts').classList.toggle('open')};document.addEventListener('click',e=>{if(!e.target.closest('#opts')&&e.target.id!=='hOpt')$('opts').classList.remove('open')});
  $('driveBtn').onclick=()=>DRV.on?driveOff():driveOn();
  $('mic').onclick=()=>HF.toggle();
  new ResizeObserver(place).observe($('sheet'));place();
 }
 function zcls(){const lv=map.getLevel();document.body.classList.toggle('zl',lv>=4);document.body.classList.toggle('zf',lv>=6);document.body.classList.toggle('zm',lv===5)}
 function fitTo(pts,extra){const bd=new M.LatLngBounds();pts.forEach(c=>bd.extend(new M.LatLng(c[0],c[1])));requestAnimationFrame(()=>{const h=$('sheet').classList.contains('min')?96:$('sheet').getBoundingClientRect().height;map.setBounds(bd,112,56,h+8,10)})}
-function place(){const h=$('sheet').getBoundingClientRect().height;$('mic').style.bottom=(h+14)+'px';$('tMe').style.bottom=(h+12)+'px';$('driveBtn').style.bottom=(h+10)+'px'}
+function place(){const h=$('sheet').getBoundingClientRect().height;$('mic').style.bottom=(h+14)+'px';$('fab').style.bottom=(h+12)+'px'}
 function go(h){if(('#'+h)!==location.hash){history.pushState(null,'','#'+h)}route()}
 function route(){const h=decodeURIComponent(location.hash.slice(1));if(h&&BL[h])openBlock(h);else openHome()}
 // 기본 레이어: 큰길 + 역
@@ -306,18 +331,31 @@ function startGPS(){if(ME.watch!=null||!navigator.geolocation)return;ME.watch=na
 function onPos(p){const c=[p.coords.latitude,p.coords.longitude];ME.acc=p.coords.accuracy||50;
  if(p.coords.heading!=null&&!isNaN(p.coords.heading)&&(p.coords.speed||0)>1.5)ME.head=p.coords.heading;else if(ME.last&&dist(ME.last,c)>8)ME.head=bear(ME.last,c);
  if(!ME.last||dist(ME.last,c)>8)ME.last=c;ME.c=c;
- if(!ME.o){const e=mk('me','<i></i>');ME.o=new M.CustomOverlay({position:new M.LatLng(c[0],c[1]),content:e,zIndex:30});ME.o.setMap(map);ME.o.e=e}
+ if(!ME.o){const e=mk('me','<i></i><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fff"/><circle cx="20" cy="20" r="15" fill="#2563eb"/><path d="M20 8 L28 28 L20 23 L12 28 Z" fill="#fff"/></svg>');ME.o=new M.CustomOverlay({position:new M.LatLng(c[0],c[1]),content:e,zIndex:30});ME.o.setMap(map);ME.o.e=e}
  ME.o.setPosition(new M.LatLng(c[0],c[1]));if(ME.head!=null)ME.o.e.style.transform=`rotate(${ME.head}deg)`;
- if(DRV.follow)map.panTo(new M.LatLng(c[0],c[1]));if(DRV.on)DRV.tick()}
+ if(DRV.follow)follow(c);if(DRV.on)DRV.tick()}
+function follow(c,now){let ll=new M.LatLng(c[0],c[1]);try{if(DRV.on&&M===K){const pr=map.getProjection(),p=pr.pointFromCoords(ll),H=$('map').clientHeight;ll=pr.coordsFromPoint(new K.Point(p.x,p.y-H*0.17))}}catch(e){}map.panTo(ll)}
 const blockAt=c=>BLOCKS.find(b=>pip(c,b.p))||null;
 
 // ---------- 운전 모드 ----------
-const DRV={on:false,follow:true,blk:null,said:{},road:'',roadAt:0,
+const DRV={on:false,follow:true,blk:null,said:{},road:'',roadAt:0,nextJ:null,
+ ui(c,h,b){const T=$('navTop'),ic=$('nIc');let cls='',icon='↑',dd='',main='',sub='';
+  const ORD=['왼쪽','직진','오른쪽'];
+  const st=NAV.to&&NAV.steps.length?NAV.steps.findIndex((s,k)=>k>0&&!NAV.said.has(k)):-1;
+  const j=this.nextJ&&h!=null?this.nextJ:null;
+  if(NAV.to&&st>0){const s=NAV.steps[st];cls='route';icon=/좌회전|왼쪽/.test(s.t)?'↰':/우회전|오른쪽/.test(s.t)?'↱':/도착/.test(s.t)?'🏁':/유턴/.test(s.t)?'↶':'↑';dd=fmt(dist(c,s.loc));main=s.t;sub=NAV.to.name+'까지 '+fmt(dist(c,NAV.to.c))}
+  else if(j){cls='warn';icon='⛔';dd=Math.round(j.along/10)*10+'m 앞';const ban=ORD.filter(x=>j.ban.has(x)),ok=ORD.filter(x=>j.ok.has(x));main=ban.map(x=>x==='직진'?'직진':x).join('·')+' 진입금지';sub=(ok.length?ok.join('·')+' 가능':'')+(j.nm.size?(ok.length?' · ':'')+[...j.nm][0]:'')}
+  else{const pool=b?byBlock[b.id]||[]:[];let best=null;pool.forEach(p=>{const d=dist(c,p.c);if(d>70)return;const dh=h==null?0:Math.abs(((bear(c,p.c)-h)+540)%360-180);if(dh>75&&d>15)return;if(!best||d<best.d)best={p,d}});
+   if(best){cls='pin';icon=String(best.p.d);dd=best.d<12?'바로 여기':fmt(best.d)+' '+(rel(h,bear(c,best.p.c))||'');main=best.p.a;sub=best.p.b||''}
+   else if(b){icon='🧭';main=b.short+' 블록';sub=[this.road,(byBlock[b.id]||[]).length+'곳'].filter(Boolean).join(' · ');dd=h!=null?dir8(h)+'쪽 진행':''}
+   else{icon='🧭';main='블록 밖';sub=this.road||'';dd=''}}
+  T.className=cls;ic.className=cls==='pin'?'num':'';ic.textContent=icon;$('nD').textContent=dd;$('nM').textContent=main;$('nS').textContent=sub;
+  $('nbT').textContent=b?b.short+' 블록':'블록 밖';$('nbDot').style.background=b?b.c:'#94a3b8';$('nbS').textContent=[this.road,b?'핀 '+(byBlock[b.id]||[]).length+' · 일방 '+blockOw(b.id).length:''].filter(Boolean).join(' · ')},
  tick(){const c=ME.c,h=ME.head;const b=blockAt(c);
   if((b&&b.id)!==this.blk){this.blk=b&&b.id;if(b){const L=(byBlock[b.id]||[]).map(p=>({p,d:dist(c,p.c)})).sort((x,y)=>x.d-y.d);const ow=blockOw(b.id).length;sayD(`${b.short} 블록 진입. 핀 ${L.length}곳${ow?', 일방통행 '+ow+'개':''}.`+(L.length?' 가까운 곳, '+L.slice(0,3).map(x=>`${x.p.d}번 ${x.p.a}`).join(', ')+'. 전체를 들으려면 "목록"이라고 말하세요.':''));if(ST.blk!==b.id)go(b.id)}}
   // 주변 도로명(15초마다)
   if(Date.now()-this.roadAt>15000){this.roadAt=Date.now();try{if(gc)gc.coord2Address(c[1],c[0],(r,s)=>{if(s===K.services.Status.OK&&r[0]){const ra=r[0].road_address;this.road=ra&&ra.road_name?ra.road_name:(r[0].address?r[0].address.region_3depth_name:'')}})}catch(e){}}
-  $('hb').textContent=b?b.short+' 블록':'블록 밖';$('hs').textContent=[this.road,h!=null?dir8(h)+'쪽 진행':'',NAV.to?'목적지 '+NAV.to.name+' · '+fmt(dist(c,NAV.to.c)):''].filter(Boolean).join(' · ');
+  this.ui(c,h,b);
   // 근처 핀 (다시 지나가도 또 알려줌, 다닥다닥이면 주변도 함께)
   const R=16+Math.min(ME.acc,20)*0.6;const pool=b?byBlock[b.id]||[]:PIN;
   const near=pool.map(p=>({p,d:dist(c,p.c)})).filter(x=>x.d<R).sort((x,y)=>x.d-y.d);
@@ -336,7 +374,8 @@ const DRV={on:false,follow:true,blk:null,said:{},road:'',roadAt:0,
      const turn=((bear(pt,nx)-h)+540)%360-180;if(Math.abs(turn)>150)return;const side=Math.abs(turn)<35?'직진':turn>0?'오른쪽':'왼쪽';
      let j=J.find(x=>dist(x.pt,pt)<14);if(!j){j={pt,along,ban:new Set(),ok:new Set(),nm:new Set()};J.push(j)}
      (kind==='e'?j.ban:j.ok).add(side);if(w.nm)j.nm.add(w.nm)})});
-   J.forEach(j=>{j.ok.forEach(x=>{if(j.ban.has(x))j.ok.delete(x)});if(!j.ban.size)return;const key='J'+j.pt.map(v=>v.toFixed(4)).join();
+   J.forEach(j=>j.ok.forEach(x=>{if(j.ban.has(x))j.ok.delete(x)}));this.nextJ=J.filter(j=>j.ban.size).sort((x,y)=>x.along-y.along)[0]||null;
+   J.forEach(j=>{if(!j.ban.size)return;const key='J'+j.pt.map(v=>v.toFixed(4)).join();
     if(this.said[key]&&Date.now()-this.said[key]<90000)return;this.said[key]=Date.now();const m=Math.round(j.along/10)*10;
     const order=['왼쪽','직진','오른쪽'];const ban=order.filter(x=>j.ban.has(x)),ok=order.filter(x=>j.ok.has(x));
     sayD(`${m}미터 앞 ${ban.map(x=>x==='직진'?'직진':x+' 골목').join(', ')} 일방통행 진입 금지.`+(ok.length?` ${ok.map(x=>x==='직진'?'직진':x).join(', ')}은 가능.`:'')+(j.nm.size?` ${[...j.nm][0]}.`:''),true)});
@@ -347,12 +386,12 @@ const DRV={on:false,follow:true,blk:null,said:{},road:'',roadAt:0,
   if(h!=null){let best=null,bd=1e9;allOw().forEach(w=>{for(let k=1;k<w.g.length;k++){const d=segD(c,w.g[k-1],w.g[k]);if(d<bd){bd=d;best={w,b:bear(w.g[k-1],w.g[k])}}}});
    if(best&&bd<7&&Math.abs(((h-best.b)+540)%360-180)>130&&(!this.said.wrong||Date.now()-this.said.wrong>30000)){this.said.wrong=Date.now();sayD(`역방향이에요! 이 길은 ${dir8(best.b)}쪽으로만 가는 일방통행이에요.`,true)}}
   NAV.tick()}};
-function driveOn(){DRV.on=true;DRV.follow=true;document.body.classList.add('drive');$('driveBtn').classList.add('on');$('driveBtn').textContent='운전 끝';$('tMe').classList.add('on');startGPS();wake();if(!speakOn){speakOn=true;LS('spk',true);$('tSpk').classList.add('on')}
- $('sheet').classList.add('min');map.setLevel(3);if(ME.c)map.panTo(new M.LatLng(ME.c[0],ME.c[1]));
+function driveOn(){DRV.on=true;DRV.follow=true;document.body.classList.add('drive');$('reC').classList.remove('show');startGPS();wake();if(!speakOn){speakOn=true;LS('spk',true);$('tSpk').classList.add('on')}
+ map.setLevel(2);if(ME.c){follow(ME.c);this&&0;DRV.ui(ME.c,ME.head,blockAt(ME.c))}
  // 주변 타일 미리 받기
  const pre=()=>{if(!ME.c)return setTimeout(pre,1500);const i0=Math.floor(ME.c[0]/TS),j0=Math.floor(ME.c[1]/TS);for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++)loadTile(i,j)};pre();
- say('운전 모드. 블록, 근처 핀, 일방통행을 알려드릴게요. 가운데 마이크를 누르고 "삼정호텔 안내해줘", "퀴즈", "주변" 처럼 말하세요.',true)}
-function driveOff(){DRV.on=false;document.body.classList.remove('drive');$('driveBtn').classList.remove('on');$('driveBtn').textContent='운전';HF.off();NAV.stop(true);try{wl&&wl.release()}catch(e){}$('sheet').classList.remove('min')}
+ say('운전 모드. 블록, 근처 핀, 일방통행을 알려드릴게요. 아래 마이크를 누르고 "삼정호텔 안내해줘", "퀴즈", "주변" 처럼 말하세요.',true)}
+function driveOff(){DRV.on=false;document.body.classList.remove('drive');HF.off();NAV.stop(true);try{wl&&wl.release()}catch(e){}$('sheet').classList.remove('min')}
 // 이동하며 타일 받기
 setInterval(()=>{if(DRV.on&&ME.c){const i0=Math.floor(ME.c[0]/TS),j0=Math.floor(ME.c[1]/TS);for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++)loadTile(i,j)}},20000);
 
@@ -389,8 +428,8 @@ async function findPlace(q){if(!gc){toast('검색 준비 중… 잠시 후 다�
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const HF={on:false,rec:null,paused:false,t:null,want:null,q:null,score:[0,0],
  toggle(){if(!SR){say('이 브라우저는 음성 인식이 안 돼요. 안드로이드 크롬이나 아이폰 사파리에서 열어 주세요.',true);return}this.on?this.off():this.start()},
- start(){this.on=true;$('mic').classList.add('on');$('hMic').classList.add('on');say('듣고 있어요. 도움말이라고 하면 명령어를 알려줘요.',true)},
- off(){this.on=false;this.want=null;this.q=null;clearTimeout(this.t);try{this.rec&&this.rec.abort()}catch(e){}this.rec=null;$('mic').classList.remove('on');$('hMic').classList.remove('on')},
+ start(){this.on=true;$('mic').classList.add('on');$('hMic').classList.add('on');$('nMic').classList.add('on');say('듣고 있어요. 도움말이라고 하면 명령어를 알려줘요.',true)},
+ off(){this.on=false;this.want=null;this.q=null;clearTimeout(this.t);try{this.rec&&this.rec.abort()}catch(e){}this.rec=null;$('mic').classList.remove('on');$('hMic').classList.remove('on');$('nMic').classList.remove('on')},
  pause(){if(!this.on)return;this.paused=true;clearTimeout(this.t);try{this.rec&&this.rec.abort()}catch(e){}},
  resume(){if(!this.on)return;clearTimeout(this.t);this.t=setTimeout(()=>{try{if(speechSynthesis.speaking||speechSynthesis.pending)return this.resume()}catch(e){}this.paused=false;this.listen()},450)},
  listen(){if(!this.on||this.paused)return;try{this.rec&&this.rec.abort()}catch(e){}const r=new SR();r.lang='ko-KR';r.continuous=true;r.interimResults=false;r.maxAlternatives=3;this.rec=r;
