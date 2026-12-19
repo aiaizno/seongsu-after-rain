@@ -120,7 +120,6 @@ const PIN=PINS.map(([n,a,b,k,la,ln,d])=>({n,a,b,k,c:[la,ln],d:d||n}));
 const fix=LS('fix')||{};PIN.forEach(p=>{if(fix[p.n])p.c=fix[p.n]});
 const byBlock={};PIN.forEach(p=>(byBlock[p.k]=byBlock[p.k]||[]).push(p));Object.values(byBlock).forEach(L=>L.sort((a,b)=>a.d-b.d));
 // 블록 안 순서: 북→남, 서→동 지그재그(외우기 쉬운 순서)
-Object.values(byBlock).forEach(L=>L.sort((a,b)=>(Math.round((b.c[0]-37)*2500)-Math.round((a.c[0]-37)*2500))||a.c[1]-b.c[1]));
 let known=new Set(LS('known')||[]);const saveKnown=()=>LS('known',[...known]);
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3200)}
 // ---------- 음성 ----------
@@ -134,7 +133,7 @@ function dqNext(){const t=dq.shift();if(!t){dqBusy=false;HF.resume();return}dqBu
 let readQ=null;function sayList(parts,force){stopRead();readQ={parts:[...parts]};const step=()=>{if(!readQ||!readQ.parts.length){readQ=null;HF.resume();return}const t=readQ.parts.shift();toast(t);if(!speakOn&&!force){readQ=null;return}try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.08;const v=voice();if(v)u.voice=v;u.onend=u.onerror=step;HF.pause();speechSynthesis.speak(u)}catch(e){readQ=null}};try{speechSynthesis.cancel()}catch(e){}step()}
 function stopRead(){readQ=null}
 function readBlock(id,from){const b=BL[id];const c=from||null;let L=[...(byBlock[id]||[])];if(c)L.sort((x,y)=>dist(c,x.c)-dist(c,y.c));if(!L.length){say(b.short+' 블록은 아직 핀이 없어요.',true);return}
- const parts=[`${b.short} 블록, 핀 ${L.length}곳${c?', 가까운 순서':', 북쪽부터'}.`];for(let i=0;i<L.length;i+=6)parts.push(L.slice(i,i+6).map(p=>`${p.d}번 ${p.a}`).join(', ')+'.');parts.push('끝.');sayList(parts,true)}
+ const parts=[`${b.short} 블록, 핀 ${L.length}곳${c?', 가까운 순서':', 번호 순서'}.`];for(let i=0;i<L.length;i+=6)parts.push(L.slice(i,i+6).map(p=>`${p.d}번 ${p.a}`).join(', ')+'.');parts.push('끝.');sayList(parts,true)}
 let wl=null;async function wake(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&DRV.on)wake()});
 
