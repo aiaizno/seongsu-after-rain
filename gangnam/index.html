@@ -120,6 +120,7 @@ body.drive #mic{display:block}#mic.on{background:var(--bad);animation:pulse 1.4s
 #srch .it b{display:block;font-size:15px}#srch .it small{color:#2563eb;font-size:12px}
 #srch .it .bk{margin-left:auto;font-size:12px;color:#64748b;white-space:nowrap}
 #srch .hint{padding:14px;color:#64748b;font-size:13px}
+.kmap #map{background:#f8f6f2}
 </style>
 </head>
 <body>
@@ -175,7 +176,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 
 // ---- Leaflet 지도 (깔끔한 기본지도) + 카카오 API 모양 래퍼 ----
-const M={
+let M={
  LatLng:function(a,b){return L.latLng(a,b)},
  LatLngBounds:function(){this._b=L.latLngBounds([]);this.extend=ll=>this._b.extend(ll)},
  CustomOverlay:function(o){const w=document.createElement('div');w.style.transform=`translate(${-(o.xAnchor??.5)*100}%,${-(o.yAnchor??.5)*100}%)`;w.style.display='inline-block';w.appendChild(o.content);
@@ -192,7 +193,7 @@ const M={
 };
 // ---------- 지도 ----------
 let K,map,gc,ps;
-function boot(){init();const s=document.createElement('script');s.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KEY}&libraries=services&autoload=false`;s.onload=()=>kakao.maps.load(()=>{K=kakao.maps;gc=new K.services.Geocoder();ps=new K.services.Places()});document.head.appendChild(s)}
+function boot(){let done=false;const go2=()=>{if(done)return;done=true;init()};const s=document.createElement('script');s.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KEY}&libraries=services&autoload=false`;s.onload=()=>kakao.maps.load(()=>{K=kakao.maps;gc=new K.services.Geocoder();ps=new K.services.Places();if(!done){M=K;document.body.classList.add('kmap')}go2()});s.onerror=go2;document.head.appendChild(s);setTimeout(go2,6000)}
 const ST={view:'home',blk:null,tab:'list',names:true,ow:true,sel:null};
 let L_base=[],L_view=[],L_ow=[];
 const clr=a=>{a.forEach(o=>o.setMap(null));a.length=0};
@@ -221,7 +222,7 @@ function go(h){if(('#'+h)!==location.hash){history.pushState(null,'','#'+h)}rout
 function route(){const h=decodeURIComponent(location.hash.slice(1));if(h&&BL[h])openBlock(h);else openHome()}
 // 기본 레이어: 큰길 + 역
 function drawBase(){clr(L_base);
- ROADS.forEach(([n,pts])=>{if(pts.length<2)return;const l=new M.Polyline({path:pts.map(c=>new M.LatLng(c[0],c[1])),strokeWeight:5,strokeColor:'#94a3b8',strokeOpacity:.55,zIndex:1});l.setMap(map);L_base.push(l);
+ if(!document.body.classList.contains('kmap'))ROADS.forEach(([n,pts])=>{if(pts.length<2)return;const l=new M.Polyline({path:pts.map(c=>new M.LatLng(c[0],c[1])),strokeWeight:5,strokeColor:'#94a3b8',strokeOpacity:.55,zIndex:1});l.setMap(map);L_base.push(l);
   for(let i=0;i<pts.length-1;i+=2){const a=pts[i],b=pts[i+1];ov(L_base,[(a[0]+b[0])/2,(a[1]+b[1])/2],mk('rl',n),4)}});
  STNS.forEach(([n,nm,la,ln])=>ov(L_base,[la,ln],mk('stn',`<b>${n}</b><span>${nm}</span>`),5));}
 // ---------- 홈: 블록 지도 ----------
