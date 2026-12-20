@@ -621,7 +621,7 @@ const PICK={on:false,a:null,b:null,ma:null,mb:null,line:null,
   else if(!this.path){$('pkT').textContent='길 찾는 중…';$('pkS').textContent=''}
   else{$('pkT').textContent=`${fmt(this.len)} · 약 ${Math.max(1,Math.round(this.len/8.5/60))}분 (시속 30km)`;$('pkS').textContent=(this.aName||'출발')+' → '+(this.bName||'도착')+' · 노란 선이 실제 차량 경로'}},
  near(c){let best=null,bd=40;PIN.forEach(p=>{const d=dist(c,p.c);if(d<bd){bd=d;best=p}});return best},
- async tap(c){if(!this.on)return;const p=this.near(c);const nm=p?`${BL[p.k]?BL[p.k].short+' ':''}${p.d}번 ${p.a}`:'';if(p)c=p.c;
+ async tap(c){if(!this.on)return;const now=Date.now();if(now-(this.lt||0)<450)return;this.lt=now;const p=this.near(c);const nm=p?`${BL[p.k]?BL[p.k].short+' ':''}${p.d}번 ${p.a}`:'';if(p)c=p.c;
   if(!this.a){this.a=c;this.aName=nm;this.ma=this.mark(c,'a');this.ui();return}
   if(!this.b){this.b=c;this.bName=nm;this.mb=this.mark(c,'b');this.ui();
    try{this.path=await SIM.osrm([this.a,this.b]);let L=0;for(let i=1;i<this.path.length;i++)L+=dist(this.path[i-1],this.path[i]);this.len=L;
