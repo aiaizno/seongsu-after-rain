@@ -284,11 +284,23 @@ body.desk .pi{font-size:15px;padding:9px 12px}
 .row small .ct{font-style:normal;font-weight:800}
 .pn.cx{display:none}
 .row small.ad{color:#6b7280;font-size:12px;margin-top:1px}.row small .mm{color:#2563eb}
+#catTop{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;pointer-events:auto}
+#catTop::-webkit-scrollbar{display:none}
+#catTop button{flex:none;display:flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:17px;background:#fff;box-shadow:0 1px 6px #0f172a2e;font-size:13px;font-weight:800;color:#1f2937;white-space:nowrap}
+#catTop button small{color:#9ca3af;font-weight:800;font-size:11px}
+#catTop button.on{background:var(--cc,#111827);color:#fff}#catTop button.on small{color:#ffffffcc}
+body.drive #catTop,body.pick #catTop{display:none}
+#rtools{top:calc(116px + env(safe-area-inset-top))}
+body.desk #catTop{position:fixed;left:calc(var(--sw) + 12px);right:64px;top:10px;padding:0}
+body.desk #rtools{top:14px}
+.catb{display:none!important}
+.zf .pn i{width:11px!important;height:11px!important;border-width:1.5px!important;margin:6px}.zf .pn i b{display:none}
+.hl2{font-size:12px;color:#6b7280;margin:10px 2px 4px;font-weight:800}
 </style>
 </head>
 <body>
 <div id="map"></div>
-<header id="hdr"><div class="sb"><button id="back" class="ic" hidden aria-label="뒤로">‹</button><button id="menu" class="ic" aria-label="블록 목록">☰</button><div class="sbt" id="sbt"><span class="bp" id="bpill" hidden></span><span class="ph">가게 · 번호 · 주소 검색</span></div><button id="hMic" class="ic" aria-label="음성 명령">🎙</button></div><div id="chips"></div></header>
+<header id="hdr"><div class="sb"><button id="back" class="ic" hidden aria-label="뒤로">‹</button><button id="menu" class="ic" aria-label="블록 목록">☰</button><div class="sbt" id="sbt"><span class="bp" id="bpill" hidden></span><span class="ph">가게 · 번호 · 주소 검색</span></div><button id="hMic" class="ic" aria-label="음성 명령">🎙</button></div><div id="chips"></div><div id="catTop"></div></header>
 <div id="hud"><b id="hb">위치 찾는 중…</b><small id="hs"></small></div>
 <div id="srch"><div class="box"><div class="in">🔍<input id="sq" placeholder="가게 이름 · 메모 · 지번 (예: 쥴리, 논현 3, 역삼동 659)" autocomplete="off"><button class="x" id="sx">닫기</button></div><div class="res" id="sres"></div></div></div><div id="opts"><button id="tRoad" class="on">대로 표시</button><button id="tName" class="on">가게 이름 표시</button><button id="tOw" class="on">일방통행 표시</button><button id="tSpk">음성 안내</button><a href="/seongsu-after-rain/gangnam/v1/?road" style="display:block;padding:12px;font-size:14px;font-weight:700;color:#1a73e8;text-decoration:none">대로·일방 전용 지도 열기 ›</a></div>
 <button id="mic" aria-label="말하기">🎙</button><div id="rtools"><button id="tOpt" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></button><button id="tPr" aria-label="연습" style="font-size:19px">🎮</button><button id="tMe" aria-label="내 위치"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#334155"/><circle cx="12" cy="12" r="8" fill="none" stroke="#334155" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#334155" stroke-width="2"/></svg></button></div><button id="driveBtn" style="display:none"></button><button id="tHome" aria-label="전체 보기">🗺</button><div id="navTop"><div id="nIc">↑</div><div id="nTx"><div id="nD"></div><div id="nM">위치 찾는 중…</div><div id="nS"></div></div></div><div id="navBot"><div id="nbB"><b><i id="nbDot"></i><span id="nbT">블록 밖</span></b><small id="nbS"></small></div><button id="nMic">🎙</button><button id="nList">목록</button><button id="nEnd">종료</button></div><button id="reC">◎ 현위치로</button><div id="prMenu"><button id="prPick">📍 출발·도착 찍기<small>지도에서 두 곳을 찍으면 그 길로 가상 주행</small></button><button id="prFree">🕹 직접 운전<small>방향 버튼으로 내가 움직이며 연습</small></button></div><div id="pickBar"><b id="pkT">출발지를 지도에서 눌러 주세요</b><small id="pkS">초록 = 출발, 빨강 = 도착</small><div class="pb"><button id="pkRe">다시 찍기</button><button id="pkFind">🔍 가게로 찍기</button><button id="pkMe">현위치=출발</button><button id="pkX">취소</button><button id="pkGo" hidden>▶ 가상 주행</button></div></div><div id="joy"><button id="jU">▲</button><button id="jL">◀</button><button id="jD">▼</button><button id="jR">▶</button></div><div id="pass"><div class="ph2">🛣 지나가는 대로 · 가게<small id="passS"></small></div><div id="passL"></div></div><div id="simBar"><span>🎮 가상 주행</span><button id="sPause">⏸</button><button id="sSpd">1x</button><button id="sStop">종료</button></div>
@@ -391,7 +403,7 @@ function init(){if(window.DESK)document.body.classList.add('desk');
  $('tMe').onclick=()=>{DRV.follow=true;$('tMe').classList.add('on');if(!ME.c){startGPS();toast('위치 찾는 중…');return}if(map.getLevel()>3)map.setLevel(3);follow(ME.c,true)};
  $('reC').onclick=()=>{DRV.follow=true;$('reC').classList.remove('show');if(ME.c){map.setLevel(2);follow(ME.c,true)}};
  $('nEnd').onclick=()=>driveOff();$('nMic').onclick=()=>HF.toggle();$('nList').onclick=()=>{if(DRV.blk)readBlock(DRV.blk,ME.c);else say('지금은 블록 밖이에요.',true)};
- $('tOpt').onclick=e=>{e.stopPropagation();$('opts').classList.toggle('open')};document.addEventListener('click',e=>{if(!e.target.closest('#opts')&&!e.target.closest('#tOpt'))$('opts').classList.remove('open')});$('goBtn').onclick=()=>DRV.on?driveOff():driveOn();$('tHome').onclick=()=>go('');document.querySelectorAll('.tabs2 button').forEach(x=>x.onclick=()=>{if(ST.view!=='block')return;ST.tab=x.dataset.t;if(ST.tab==='quiz')Q.start();else{Q.cur=null;hl(null);document.body.classList.toggle('hide',!ST.names)}renderTab()});
+ $('tOpt').onclick=e=>{e.stopPropagation();$('opts').classList.toggle('open')};document.addEventListener('click',e=>{if(!e.target.closest('#opts')&&!e.target.closest('#tOpt'))$('opts').classList.remove('open')});$('goBtn').onclick=()=>DRV.on?driveOff():driveOn();$('tHome').onclick=()=>go('');document.querySelectorAll('.tabs2 button').forEach(x=>x.onclick=()=>{$('sheet').classList.remove('min');if(ST.view!=='block')return;ST.tab=x.dataset.t;if(ST.tab==='quiz')Q.start();else{Q.cur=null;hl(null);document.body.classList.toggle('hide',!ST.names)}renderTab()});
  $('driveBtn').onclick=()=>DRV.on?driveOff():driveOn();
  $('mic').onclick=()=>HF.toggle();
  new ResizeObserver(place).observe($('sheet'));place();bindPick();
@@ -408,17 +420,18 @@ function drawBase(){clr(L_base);
  STNS.forEach(([n,nm,la,ln])=>ov(L_base,[la,ln],mk('stn',`<b>${n}</b><span>${nm}</span>`),5));}
 // ---------- 홈: 블록 지도 ----------
 function prog(id){const L=byBlock[id]||[];if(!L.length)return 0;return L.filter(p=>known.has(p.n)).length/L.length}
-function openHome(){ST.view='home';ST.blk=null;$('back').hidden=true;$('dot').style.background='var(--ink)';$('tb').textContent='강남 블록 지도';
+function openHome(keepCat){ST.view='home';ST.blk=null;if(!keepCat)ST.cat=null;$('back').hidden=true;$('dot').style.background='var(--ink)';$('tb').textContent='강남 블록 지도';
  const tot=PIN.length,kn=PIN.filter(p=>known.has(p.n)).length;$('ts').textContent=`핀 ${tot}곳 · 외운 곳 ${kn}`;
- clr(L_view);clr(L_ow);
+ clr(L_view);clr(L_ow);pinEl={};
+ PIN.forEach(p=>{const b=BL[p.k];if(!b)return;const e=mk('pn',`<i style="background:${b.c}"><b>${p.d}</b></i><span>${esc(p.a)}</span>`);e.onclick=ev=>{ev.stopPropagation();if(PICK.on)return PICK.tap(p.c);gotoPin(p)};pinEl[p.n]=e;ov(L_view,p.c,e,4,0,0)});
  BLOCKS.forEach(b=>{const pg=new M.Polygon({path:b.p.map(c=>new M.LatLng(c[0],c[1])),strokeWeight:2.5,strokeColor:b.c,strokeOpacity:.9,fillColor:b.c,fillOpacity:.07,zIndex:0});pg.setMap(map);L_view.push(pg);
   M.event.addListener(pg,'click',e=>{if(PICK.on)return pickEv(e);go(b.id)});
   const n=(byBlock[b.id]||[]).length;const e=mk('bl',`${esc(b.short)}<small>${n?n+'곳':'핀 없음'}</small>`);e.style.setProperty('--c',b.c);e.onclick=()=>{if(!PICK.on)go(b.id)};ov(L_view,b.center,e,6)});
  syncTabs();let h=`<div class="ttlRow"><b>강남 블록</b><small>핀 ${PIN.length}곳 · 외운 곳 ${PIN.filter(p=>known.has(p.n)).length}</small><span class="pill">블록 ${BLOCKS.length}</span></div>`;for(let r=0;r<5;r++){const L=BLOCKS.filter(b=>b.row===r);if(!L.length)continue;h+=`<div class="sec">${ROWN[r]}</div><div class="grid">`+L.map(b=>{const n=(byBlock[b.id]||[]).length,p=prog(b.id);return `<button class="bc${n?'':' empty'}" data-b="${b.id}"><span class="top"><i style="background:${b.c}">${esc(b.short[0])}</i><b>${esc(b.short)}</b></span><span style="width:100%"><span class="cnt">${n}<em>곳</em></span><span class="pg"><i style="width:${Math.max(p*100,n?6:0)}%;background:${b.c}"></i></span><span class="ft"><span>외움 ${Math.round(p*100)}%</span><span class="st${p>=1?' on':''}">★</span></span></span></button>`}).join('')+'</div>'}
  h+=`<p class="note">큰길로 나눈 칸이 블록이에요. 블록을 누르면 그 안의 핀과 일방통행만 보여요. <b>운전</b>을 누르면 지금 있는 블록과 근처 핀, 일방통행을 음성으로 알려줘요.</p>`;
- $('sbody').innerHTML=h;$('sheet').classList.remove('min');$('sbody').scrollTop=0;
+ $('sbody').innerHTML=h;if(!keepCat)$('sheet').classList.toggle('min',!document.body.classList.contains('desk'));$('sbody').scrollTop=0;
  $('sbody').querySelectorAll('.bc').forEach(x=>x.onclick=()=>go(x.dataset.b));
- if(!DRV.on)fitTo(BLOCKS.flatMap(b=>b.p));drawChips()}
+ if(!DRV.on&&!keepCat)fitTo(BLOCKS.flatMap(b=>b.p));drawChips();catMap();drawCatTop();if(keepCat===undefined&&ST.cat)homeSheet()}
 // ---------- 블록 화면 ----------
 let pinEl={};
 function openBlock(id){const b=BL[id];ST.view='block';ST.blk=id;ST.sel=null;ST.cat=null;$('back').hidden=false;$('dot').style.background=b.c;$('tb').textContent=b.short+' 블록';
@@ -427,7 +440,7 @@ function openBlock(id){const b=BL[id];ST.view='block';ST.blk=id;ST.sel=null;ST.c
  BLOCKS.forEach(x=>{const me=x.id===id;const pg=new M.Polygon({path:x.p.map(c=>new M.LatLng(c[0],c[1])),strokeWeight:me?5:1.5,strokeColor:x.c,strokeOpacity:me?1:.5,strokeStyle:me?'solid':'shortdash',fillColor:me?x.c:'#0f172a',fillOpacity:me?.05:.12,zIndex:0});pg.setMap(map);L_view.push(pg);
   if(!me){M.event.addListener(pg,'click',e=>{if(PICK.on)return pickEv(e);go(x.id)});const e=mk('bl',esc(x.short));e.style.setProperty('--c',x.c);e.style.opacity=.75;e.style.fontSize='12px';e.onclick=()=>{if(!PICK.on)go(x.id)};ov(L_view,x.center,e,2)}});
  L.forEach(p=>{const e=mk('pn'+(known.has(p.n)?' k':''),`<i style="background:${b.c}"><b>${p.d}</b></i><span>${esc(p.a)}</span>`);e.onclick=ev=>{ev.stopPropagation();if(PICK.on)return PICK.tap(p.c);selPin(p,true)};pinEl[p.n]=e;ov(L_view,p.c,e,6,0,0)});
- ST.tab=L.length?(ST.tab==='ow'?'list':ST.tab):'ow';if(ST.tab==='quiz')Q.start();else document.body.classList.toggle('hide',!ST.names);renderTab();if(!DRV.on)fitTo(b.p);loadOw(b).then(()=>{drawOw();const pl=document.querySelector('.ttlRow .pill');if(pl&&ST.blk===id)pl.textContent='일방 '+blockOw(id).length});drawChips()}
+ ST.tab=L.length?(ST.tab==='ow'?'list':ST.tab):'ow';if(ST.tab==='quiz')Q.start();else document.body.classList.toggle('hide',!ST.names);renderTab();if(!DRV.on)fitTo(b.p);drawCatTop();if(!document.body.classList.contains('desk'))$('sheet').classList.add('min');loadOw(b).then(()=>{drawOw();const pl=document.querySelector('.ttlRow .pill');if(pl&&ST.blk===id)pl.textContent='일방 '+blockOw(id).length});drawChips()}
 function syncTabs(){document.querySelectorAll('.tabs2 button').forEach(x=>{x.classList.toggle('on',ST.view==='block'&&x.dataset.t===ST.tab);x.disabled=ST.view!=='block'})}
 function renderTab(){const b=BL[ST.blk],L=byBlock[ST.blk]||[];const t=ST.tab;syncTabs();
  let h=`<div class="tabs"><button data-t="list" class="${t==='list'?'on':''}"><span>📍</span>목록 ${L.length}</button><button data-t="quiz" class="${t==='quiz'?'on':''}"><span>🧠</span>외우기</button><button data-t="ow" class="${t==='ow'?'on':''}"><span>⛔</span>골목</button></div>`;
@@ -759,6 +772,15 @@ if(window.NATIVE){const BG=Capacitor.registerPlugin('BackgroundGeolocation'),KA=
 }
 
 function catMap(){Object.entries(pinEl).forEach(([n,e])=>{const p=PIN.find(x=>x.n==n);e.classList.toggle('cx',!!ST.cat&&p&&p.t!==ST.cat)})}
+
+// ===== 상단 카테고리 바 (전체 블록·블록 모두) =====
+function drawCatTop(){const el=$('catTop');if(!el)return;const L=ST.view==='block'?(byBlock[ST.blk]||[]):PIN;const cc={};L.forEach(p=>cc[p.t]=(cc[p.t]||0)+1);
+ el.innerHTML=`<button data-c="" class="${!ST.cat?'on':''}">전체 <small>${L.length}</small></button>`+[...CATO].filter(k=>cc[k]).map(k=>`<button data-c="${k}" class="${ST.cat===k?'on':''}" style="--cc:${CAT[k][2]}">${CAT[k][0]} ${CAT[k][1]} <small>${cc[k]}</small></button>`).join('');
+ el.querySelectorAll('button').forEach(x=>x.onclick=()=>{ST.cat=x.dataset.c||null;catMap();drawCatTop();if(ST.view==='block'){if(ST.tab==='quiz')Q.start();renderTab()}else homeSheet()})}
+function homeSheet(){if(ST.view!=='home')return;if(!ST.cat){openHome(true);return}
+ const L=PIN.filter(p=>p.t===ST.cat);let h=`<div class="ttlRow"><b>${CAT[ST.cat][0]} ${CAT[ST.cat][1]}</b><small>전체 블록 ${L.length}곳</small></div>`;
+ BLOCKS.forEach(b=>{const G=L.filter(p=>p.k===b.id).sort((x,y)=>x.d-y.d);if(!G.length)return;h+=`<div class="hl2"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${b.c}"></i> ${esc(b.short)} 블록 · ${G.length}곳</div>`+G.map(p=>`<div class="row" data-n="${p.n}"><span class="no" style="background:${b.c}">${p.d}</span><span style="min-width:0"><b>${esc(p.a)}</b>${memo(p)?`<small class="mm">${esc(memo(p))}</small>`:''}<small class="ad">📍 ${esc(addr(p))}</small></span></div>`).join('')});
+ $('sbody').innerHTML=h;$('sheet').classList.remove('min');$('sbody').scrollTop=0;$('sbody').querySelectorAll('.row').forEach(x=>x.onclick=()=>{const p=PIN.find(q=>q.n==x.dataset.n);const c=ST.cat;gotoPin(p);setTimeout(()=>{ST.cat=c;catMap();drawCatTop()},500)})}
 </script>
 </body>
 </html>
