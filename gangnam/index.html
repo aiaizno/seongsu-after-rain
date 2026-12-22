@@ -288,6 +288,12 @@ body.desk .pi{font-size:15px;padding:9px 12px}
 .row small .ct{font-style:normal;font-weight:800}
 .pn.cx{display:none}
 .row small.ad{color:#6b7280;font-size:12px;margin-top:1px}.row small .mm{color:#2563eb}
+#nbBar{display:none;gap:5px;flex-wrap:wrap;padding:2px 0 4px;pointer-events:auto}
+body.blk #nbBar{display:flex}
+body.drive #nbBar,body.pick #nbBar{display:none}
+#nbBar button{border:0;border-radius:999px;padding:5px 10px;font:700 13px/1.2 inherit;background:#0f172ae6;color:#fff;box-shadow:0 2px 8px #0003}
+#nbBar button i{font-style:normal;color:#fde047;margin-right:3px}
+body.desk #nbBar{position:fixed;left:calc(var(--sw) + 12px);top:52px}
 #catTop{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;pointer-events:auto}
 #catTop::-webkit-scrollbar{display:none}
 #catTop button{flex:none;display:flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:17px;background:#fff;box-shadow:0 1px 6px #0f172a2e;font-size:13px;font-weight:800;color:#1f2937;white-space:nowrap}
@@ -318,7 +324,7 @@ body.desk #rtools{top:14px}
 </head>
 <body>
 <div id="map"></div>
-<header id="hdr"><div class="sb"><button id="back" class="ic" hidden aria-label="뒤로">‹</button><button id="menu" class="ic" aria-label="블록 목록">☰</button><div class="sbt" id="sbt"><span class="bp" id="bpill" hidden></span><span class="ph">가게 · 번호 · 주소 검색</span></div><button id="hMic" class="ic" aria-label="음성 명령">🎙</button></div><div id="chips"></div><div id="catTop"></div></header>
+<header id="hdr"><div class="sb"><button id="back" class="ic" hidden aria-label="뒤로">‹</button><button id="menu" class="ic" aria-label="블록 목록">☰</button><div class="sbt" id="sbt"><span class="bp" id="bpill" hidden></span><span class="ph">가게 · 번호 · 주소 검색</span></div><button id="hMic" class="ic" aria-label="음성 명령">🎙</button></div><div id="chips"></div><div id="catTop"></div><div id="nbBar"></div></header>
 <div id="hud"><b id="hb">위치 찾는 중…</b><small id="hs"></small></div>
 <div id="srch"><div class="box"><div class="in">🔍<input id="sq" placeholder="가게 이름 · 메모 · 지번 (예: 쥴리, 논현 3, 역삼동 659)" autocomplete="off"><button class="x" id="sx">닫기</button></div><div class="res" id="sres"></div></div></div><div id="opts"><button id="tRoad" class="on">대로 표시</button><button id="tName" class="on">가게 이름 표시</button><button id="tOw" class="on">일방통행 표시</button><button id="tSpk">음성 안내</button><a href="/seongsu-after-rain/gangnam/v1/?road" style="display:block;padding:12px;font-size:14px;font-weight:700;color:#1a73e8;text-decoration:none">대로·일방 전용 지도 열기 ›</a></div>
 <button id="mic" aria-label="말하기">🎙</button><div id="rtools"><button id="tOpt" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></button><button id="tPr" aria-label="연습" style="font-size:19px">🎮</button><button id="tMe" aria-label="내 위치"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#334155"/><circle cx="12" cy="12" r="8" fill="none" stroke="#334155" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#334155" stroke-width="2"/></svg></button></div><button id="driveBtn" style="display:none"></button><button id="tHome" aria-label="전체 보기">🗺</button><div id="navTop"><div id="nIc">↑</div><div id="nTx"><div id="nD"></div><div id="nM">위치 찾는 중…</div><div id="nS"></div></div></div><div id="navBot"><div id="nbB"><b><i id="nbDot"></i><span id="nbT">블록 밖</span></b><small id="nbS"></small><small id="nbS2"></small></div><button id="nMic">🎙</button><button id="nList">목록</button><button id="nEnd">종료</button></div><button id="reC">◎ 현위치로</button><div id="prMenu"><button id="prPick">📍 출발·도착 찍기<small>지도에서 두 곳을 찍으면 그 길로 가상 주행</small></button><button id="prFree">🕹 직접 운전<small>방향 버튼으로 내가 움직이며 연습</small></button></div><div id="pickBar"><b id="pkT">출발지를 지도에서 눌러 주세요</b><small id="pkS">초록 = 출발, 빨강 = 도착</small><div class="pb"><button id="pkRe">다시 찍기</button><button id="pkFind">🔍 가게로 찍기</button><button id="pkMe">현위치=출발</button><button id="pkX">취소</button><button id="pkGo" hidden>▶ 가상 주행</button></div></div><div id="joy"><button id="jU">▲</button><button id="jL">◀</button><button id="jD">▼</button><button id="jR">▶</button></div><div id="pass"><div class="ph2">🛣 지나가는 대로 · 가게<small id="passS"></small></div><div id="passL"></div></div><div id="simBar"><span>🎮 가상 주행</span><button id="sPause">⏸</button><button id="sSpd">1x</button><button id="sStop">종료</button></div>
@@ -826,6 +832,12 @@ function nbDirOf(fromId,toId){const n=NB[fromId];if(!n)return null;for(const k o
  ['grab','sheet'].forEach(id=>{const el=$(id);if(!el)return;el.addEventListener('touchstart',e=>{if(id==='sheet'&&e.target.closest('#sbody')&&!$('sheet').classList.contains('min'))return;st(e)},{passive:true});el.addEventListener('touchend',en,{passive:true})});
  $('sbody').addEventListener('touchstart',e=>{if($('sheet').classList.contains('min')){st(e)}else if($('sbody').scrollTop<=0){st(e)}},{passive:true});
  setTimeout(()=>{try{relay()}catch(e){}},700);setTimeout(()=>{try{relay()}catch(e){}},2000);})();
+
+// 모바일에서도 항상 보이는 동서남북 이웃 블록 바
+function drawNbBar(){const el=$('nbBar');if(!el)return;const on=ST.view==='block'&&ST.blk;document.body.classList.toggle('blk',!!on);if(!on){el.innerHTML='';return}
+ const n=NB[ST.blk]||{};el.innerHTML='<button disabled style="background:#2563eb">🧭 '+esc(BL[ST.blk].short)+'</button>'+DIRK.filter(k=>n[k]&&n[k].length).map(k=>n[k].map(x=>`<button data-b="${x.id}"><i>${DIRA[k]}${DIRN[k]}</i>${esc(BL[x.id].short)}</button>`).join('')).join('');
+ el.querySelectorAll('button[data-b]').forEach(b=>b.onclick=()=>openBlock(b.dataset.b))}
+(function(){const _d=drawCatTop;drawCatTop=function(){_d.apply(this,arguments);try{drawNbBar()}catch(e){}}})();
 </script>
 </body>
 </html>
