@@ -336,7 +336,8 @@ if(window.NATIVE)try{(function(){const TTS=CPLUG('TextToSpeech');let busy=false,
  window.SpeechSynthesisUtterance=function(t){this.text=t||'';this.lang='ko-KR';this.rate=1};
  const run=()=>{if(busy||!q.length)return;const u=q.shift();if(!u.text){u.onend&&u.onend();return run()}busy=true;
   TTS.speak({text:u.text,lang:'ko-KR',rate:Math.min(1.2,u.rate||1),pitch:1,volume:1}).then(()=>{busy=false;u.onend&&u.onend();run()}).catch(()=>{busy=false;u.onerror&&u.onerror();run()})};
- window.speechSynthesis={speak(u){q.push(u);run()},cancel(){q=[];busy=false;TTS.stop().catch(()=>{})},getVoices(){return[]},get speaking(){return busy},get pending(){return q.length>0},addEventListener(){}};
+ const SS={speak(u){q.push(u);run()},cancel(){q=[];busy=false;TTS.stop().catch(()=>{})},getVoices(){return[]},get speaking(){return busy},get pending(){return q.length>0},addEventListener(){}};
+ try{Object.defineProperty(window,'speechSynthesis',{value:SS,configurable:true,writable:true})}catch(e){window.speechSynthesis=SS}
 })()}catch(e){console.log(e)}
 </script>
 <script>
