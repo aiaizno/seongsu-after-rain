@@ -797,7 +797,7 @@ function homeSheet(){if(ST.view!=='home')return;if(!ST.cat){openHome(true);retur
 const DIRK=['N','E','S','W'],DIRN={N:'북',E:'동',S:'남',W:'서'},DIRA={N:'▲',E:'▶',S:'▼',W:'◀'};
 const NB={};(function(){const samp=b=>{const o=[];for(let i=0;i<b.p.length;i++){const a=b.p[i],c=b.p[(i+1)%b.p.length];const L=dist(a,c),n=Math.max(1,Math.ceil(L/15));for(let k=0;k<n;k++)o.push([a[0]+(c[0]-a[0])*k/n,a[1]+(c[1]-a[1])*k/n])}return o};
  const S={};BLOCKS.forEach(b=>S[b.id]=samp(b));
- BLOCKS.forEach(a=>{NB[a.id]={N:[],E:[],S:[],W:[]};BLOCKS.forEach(b=>{if(a===b)return;let md=1e9;for(const p of S[a.id]){for(const q of S[b.id]){const d=dist(p,q);if(d<md)md=d}if(md<40)break}if(md>=40)return;
+ BLOCKS.forEach(a=>{NB[a.id]={N:[],E:[],S:[],W:[]};BLOCKS.forEach(b=>{if(a===b)return;let cnt=0;for(const p of S[a.id]){for(const q of S[b.id]){if(dist(p,q)<35){cnt++;break}}}if(cnt<5)return;
   const br=bear(a.center,b.center);const k=DIRK[Math.round(br/90)%4];NB[a.id][k].push({id:b.id,d:dist(a.center,b.center),br})});
   DIRK.forEach(k=>NB[a.id][k].sort((x,y)=>x.d-y.d))})})();
 function nbText(id,short){const n=NB[id];if(!n)return '';return DIRK.filter(k=>n[k].length).map(k=>`${DIRN[k]}쪽 ${n[k].map(x=>BL[x.id].short).join('·')}`).join(', ')}
