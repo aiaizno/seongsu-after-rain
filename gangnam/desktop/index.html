@@ -288,6 +288,21 @@ body.desk .pi{font-size:15px;padding:9px 12px}
 .row small .ct{font-style:normal;font-weight:800}
 .pn.cx{display:none}
 .row small.ad{color:#6b7280;font-size:12px;margin-top:1px}.row small .mm{color:#2563eb}
+
+.tlDays{display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}
+.tlDays button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:600 13px inherit;color:#334155}
+.tlDays button.on{background:#0f172a;color:#fff;border-color:#0f172a}
+.tlSum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.tlSum div{background:#f1f5f9;border-radius:12px;padding:10px;text-align:center}
+.tlSum b{display:block;font-size:18px}.tlSum small{color:var(--mute);font-size:12px}
+.tlv{display:flex;gap:10px;align-items:stretch;padding:0;cursor:pointer}
+.tlv .ln{width:14px;display:flex;flex-direction:column;align-items:center}
+.tlv .ln i{width:12px;height:12px;border-radius:50%;margin-top:14px;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1}
+.tlv .ln em{flex:1;width:3px;background:#e2e8f0}
+.tlv .bx{flex:1;border-bottom:1px solid var(--line);padding:10px 0}
+.tlv .bx b{font-size:15px}.tlv .bx small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.tlEnd{background:#fff;border:3px solid #0f172a;border-radius:50%;width:16px;height:16px}
+.tlEnd.s{border-color:#16a34a}.tlEnd.e{border-color:#dc2626}
 #nbBar{display:none;gap:5px;flex-wrap:wrap;padding:2px 0 4px;pointer-events:auto}
 body.blk #nbBar{display:flex}
 body.drive #nbBar,body.pick #nbBar{display:none}
@@ -453,7 +468,7 @@ function prog(id){const L=byBlock[id]||[];if(!L.length)return 0;return L.filter(
 function openHome(keepCat){ST.view='home';ST.blk=null;if(!keepCat)ST.cat=null;$('back').hidden=true;$('dot').style.background='var(--ink)';$('tb').textContent='강남 블록 지도';
  const tot=PIN.length,kn=PIN.filter(p=>known.has(p.n)).length;$('ts').textContent=`핀 ${tot}곳 · 외운 곳 ${kn}`;
  clr(L_view);clr(L_ow);pinEl={};
- PIN.forEach(p=>{const b=BL[p.k];if(!b)return;const e=mk('pn',`<i style="background:${b.c}"><b>${p.d}</b></i><span>${esc(p.a)}</span>`);e.onclick=ev=>{ev.stopPropagation();if(PICK.on)return PICK.tap(p.c);gotoPin(p)};pinEl[p.n]=e;ov(L_view,p.c,e,4,0,0)});
+ PIN.forEach(p=>{const b=BL[p.k];if(!b||!ST.cat||p.t!==ST.cat)return;const e=mk('pn',`<i style="background:${b.c}"><b>${p.d}</b></i><span>${esc(p.a)}</span>`);e.onclick=ev=>{ev.stopPropagation();if(PICK.on)return PICK.tap(p.c);gotoPin(p)};pinEl[p.n]=e;ov(L_view,p.c,e,4,0,0)});
  BLOCKS.forEach(b=>{const pg=new M.Polygon({path:b.p.map(c=>new M.LatLng(c[0],c[1])),strokeWeight:2.5,strokeColor:b.c,strokeOpacity:.9,fillColor:b.c,fillOpacity:.07,zIndex:0});pg.setMap(map);L_view.push(pg);
   M.event.addListener(pg,'click',e=>{if(PICK.on)return pickEv(e);go(b.id)});
   const n=(byBlock[b.id]||[]).length;const e=mk('bl',`${esc(b.short)}<small>${n?n+'곳':'핀 없음'}</small>`);e.style.setProperty('--c',b.c);e.onclick=()=>{if(!PICK.on)go(b.id)};ov(L_view,b.center,e,6)});
@@ -534,7 +549,7 @@ let owHL=null;function bindOw(){const L=blockOw(ST.blk);$('sbody').querySelector
 // ---------- GPS ----------
 const ME={c:null,head:null,last:null,acc:50,o:null,watch:null};
 function startGPS(){if(ME.watch!=null||!navigator.geolocation)return;ME.watch=navigator.geolocation.watchPosition(onPos,()=>toast('위치 권한을 허용해 주세요'),{enableHighAccuracy:true,maximumAge:1000,timeout:15000})}
-function onPos(p){if(SIM.on&&!p.sim)return;const c=[p.coords.latitude,p.coords.longitude];ME.acc=p.coords.accuracy||50;
+function onPos(p){if(SIM.on&&!p.sim)return;const c=[p.coords.latitude,p.coords.longitude];try{if(!p.sim)TL.add(c,p.coords.accuracy)}catch(e){}ME.acc=p.coords.accuracy||50;
  if(p.coords.heading!=null&&!isNaN(p.coords.heading)&&(p.coords.speed||0)>1.5)ME.head=p.coords.heading;else if(ME.last&&dist(ME.last,c)>8)ME.head=bear(ME.last,c);
  if(!ME.last||dist(ME.last,c)>8)ME.last=c;ME.c=c;
  if(!ME.o){const e=mk('me','<i></i><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fff"/><circle cx="20" cy="20" r="15" fill="#2563eb"/><path d="M20 8 L28 28 L20 23 L12 28 Z" fill="#fff"/></svg>');ME.o=new M.CustomOverlay({position:new M.LatLng(c[0],c[1]),content:e,zIndex:30});ME.o.setMap(map);ME.o.e=e}
@@ -809,7 +824,7 @@ function catMap(){Object.entries(pinEl).forEach(([n,e])=>{const p=PIN.find(x=>x.
 // ===== 상단 카테고리 바 (전체 블록·블록 모두) =====
 function drawCatTop(){const el=$('catTop');if(!el)return;const L=ST.view==='block'?(byBlock[ST.blk]||[]):PIN;const cc={};L.forEach(p=>cc[p.t]=(cc[p.t]||0)+1);
  el.innerHTML=`<button data-c="" class="${!ST.cat?'on':''}">전체 <small>${L.length}</small></button>`+[...CATO].filter(k=>cc[k]).map(k=>`<button data-c="${k}" class="${ST.cat===k?'on':''}" style="--cc:${CAT[k][2]}">${CAT[k][0]} ${CAT[k][1]} <small>${cc[k]}</small></button>`).join('');
- el.querySelectorAll('button').forEach(x=>x.onclick=()=>{ST.cat=x.dataset.c||null;catMap();drawCatTop();if(ST.view==='block'){if(ST.tab==='quiz')Q.start();renderTab()}else homeSheet()})}
+ el.querySelectorAll('button').forEach(x=>x.onclick=()=>{ST.cat=x.dataset.c||null;catMap();drawCatTop();if(ST.view==='block'){if(ST.tab==='quiz')Q.start();renderTab()}else{openHome(true);homeSheet()}})}
 function homeSheet(){if(ST.view!=='home')return;if(!ST.cat){openHome(true);return}
  const L=PIN.filter(p=>p.t===ST.cat);let h=`<div class="ttlRow"><b>${CAT[ST.cat][0]} ${CAT[ST.cat][1]}</b><small>전체 블록 ${L.length}곳</small></div>`;
  BLOCKS.forEach(b=>{const G=L.filter(p=>p.k===b.id).sort((x,y)=>x.d-y.d);if(!G.length)return;h+=`<div class="hl2"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${b.c}"></i> ${esc(b.short)} 블록 · ${G.length}곳</div>`+G.map(p=>`<div class="row" data-n="${p.n}"><span class="no" style="background:${b.c}">${p.d}</span><span style="min-width:0"><b>${esc(p.a)}</b>${memo(p)?`<small class="mm">${esc(memo(p))}</small>`:''}<small class="ad">📍 ${esc(addr(p))}</small></span></div>`).join('')});
@@ -838,6 +853,44 @@ function drawNbBar(){const el=$('nbBar');if(!el)return;const on=ST.view==='block
  const n=NB[ST.blk]||{};el.innerHTML='<button disabled style="background:#2563eb">🧭 '+esc(BL[ST.blk].short)+'</button>'+DIRK.filter(k=>n[k]&&n[k].length).map(k=>n[k].map(x=>`<button data-b="${x.id}"><i>${DIRA[k]}${DIRN[k]}</i>${esc(BL[x.id].short)}</button>`).join('')).join('');
  el.querySelectorAll('button[data-b]').forEach(b=>b.onclick=()=>openBlock(b.dataset.b))}
 (function(){const _d=drawCatTop;drawCatTop=function(){_d.apply(this,arguments);try{drawNbBar()}catch(e){}}})();
+
+// ===== 다닌 경로 (구글 타임라인처럼) =====
+const TL={key:d=>'trk_'+d,day(t){const d=new Date(t||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
+ _c:null,_d:null,
+ get(d){return LS(this.key(d))||[]},
+ add(c,acc){if(acc&&acc>60)return;const t=Math.round(Date.now()/1000),d=this.day();if(this._d!==d){this._d=d;this._c=this.get(d)}const a=this._c,l=a[a.length-1];
+  if(l&&dist([l[0],l[1]],c)<15&&t-l[2]<60)return;if(l&&dist([l[0],l[1]],c)<5)return;
+  a.push([+c[0].toFixed(5),+c[1].toFixed(5),t]);if(a.length>6000)a.splice(0,a.length-6000);if(a.length%3===0||!l)LS(this.key(d),a);this._dirty=1},
+ flush(){if(this._dirty&&this._d){LS(this.key(this._d),this._c);this._dirty=0}},
+ days(){const o=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);const m=k&&k.match(/^g2_trk_(\d{4}-\d\d-\d\d)$/);if(m)o.push(m[1])}}catch(e){}return o.sort().reverse()},
+ hm(t){const d=new Date(t*1000);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},
+ dur(s){s=Math.round(s/60);return s>=60?Math.floor(s/60)+'시간 '+(s%60)+'분':s+'분'},
+ visits(a){const V=[];a.forEach(p=>{const b=blockAt([p[0],p[1]]);const id=b?b.id:null;const v=V[V.length-1];
+  if(v&&v.id===id&&p[2]-v.t1<600){v.t1=p[2];v.pts.push(p)}else V.push({id,t0:p[2],t1:p[2],pts:[p]})});
+  // 짧게 스친 구간(1분 미만)은 앞 구간에 합치기
+  const W=[];V.forEach(v=>{const w=W[W.length-1];if(w&&(v.t1-v.t0<60||v.pts.length<2)&&w.id!==undefined){w.t1=v.t1;w.pts.push(...v.pts);return}if(w&&w.id===v.id&&v.t0-w.t1<600){w.t1=v.t1;w.pts.push(...v.pts);return}W.push(v)});return W},
+ open(d){TL.flush();const days=this.days();d=d||(days[0]||this.day());go('');setTimeout(()=>this.show(d,days),60)},
+ show(d,days){openHome();ST.view='tl';const a=this.get(d);
+  let km=0;for(let i=1;i<a.length;i++){const g=dist(a[i-1],a[i]);if(g<2000)km+=g}
+  const V=a.length?this.visits(a):[];const bl=new Set(V.filter(v=>v.id).map(v=>v.id));
+  let h=`<div class="ttlRow"><b>🕒 다닌 경로</b><small>${d.replace(/-/g,'.')}</small><button class="pill" id="tlX">닫기</button></div>`;
+  h+=`<div class="tlDays">${(days.length?days:[d]).slice(0,30).map(x=>`<button data-d="${x}" class="${x===d?'on':''}">${x===this.day()?'오늘':(+x.slice(5,7))+'/'+(+x.slice(8))}</button>`).join('')}</div>`;
+  if(!a.length){h+=`<p class="note">이 날 기록된 경로가 없어요.<br>GPS(◎ 내 위치 또는 운전)를 켜 두면 다닌 길이 자동으로 저장돼요. 아이폰은 화면이 켜져 있을 때만, 안드로이드 앱은 화면이 꺼져도 기록돼요.</p>`}
+  else{h+=`<div class="tlSum"><div><b>${(km/1000).toFixed(1)}km</b><small>이동 거리</small></div><div><b>${this.dur(a[a.length-1][2]-a[0][2])}</b><small>${this.hm(a[0][2])}~${this.hm(a[a.length-1][2])}</small></div><div><b>${bl.size}</b><small>지나간 블록</small></div></div>`;
+   h+=V.map((v,i)=>{const b=v.id?BL[v.id]:null;return `<div class="tlv" data-i="${i}"><div class="ln"><i style="background:${b?b.c:'#94a3b8'}"></i>${i<V.length-1?'<em></em>':''}</div><div class="bx"><b>${b?esc(b.short)+' 블록':'블록 밖'}</b><small>${this.hm(v.t0)} ~ ${this.hm(v.t1)} · ${this.dur(v.t1-v.t0)}</small></div></div>`}).join('');
+   h+=`<div class="brow" style="margin-top:12px"><button class="chip" id="tlDel">이 날 기록 지우기</button></div>`;
+   // 지도에 그리기: 블록별 색으로
+   V.forEach(v=>{if(v.pts.length<2)return;const b=v.id?BL[v.id]:null;const l=new M.Polyline({path:v.pts.map(p=>new M.LatLng(p[0],p[1])),strokeWeight:6,strokeColor:b?b.c:'#475569',strokeOpacity:.9,zIndex:5});l.setMap(map);L_view.push(l)});
+   for(let i=1;i<V.length;i++){const p=V[i].pts[0],q=V[i-1].pts[V[i-1].pts.length-1];const l=new M.Polyline({path:[new M.LatLng(q[0],q[1]),new M.LatLng(p[0],p[1])],strokeWeight:6,strokeColor:'#475569',strokeOpacity:.6,zIndex:5});l.setMap(map);L_view.push(l)}
+   ov(L_view,[a[0][0],a[0][1]],mk('tlEnd s',''),8);ov(L_view,[a[a.length-1][0],a[a.length-1][1]],mk('tlEnd e',''),8);
+   fitTo(a.map(p=>[p[0],p[1]]))}
+  $('sbody').innerHTML=h;$('sheet').classList.remove('min');$('sbody').scrollTop=0;$('tb').textContent='다닌 경로';
+  $('tlX').onclick=()=>{go('')};
+  $('sbody').querySelectorAll('.tlDays button').forEach(x=>x.onclick=()=>this.show(x.dataset.d,days));
+  $('sbody').querySelectorAll('.tlv').forEach(x=>x.onclick=()=>{const v=V[+x.dataset.i];fitTo(v.pts.map(p=>[p[0],p[1]]));if(innerWidth<=600)$('sheet').classList.add('min')});
+  const dl=$('tlDel');if(dl)dl.onclick=()=>{if(dl.dataset.ok){try{localStorage.removeItem('g2_'+this.key(d))}catch(e){}if(this._d===d){this._c=[]}toast('지웠어요');this.show(this.day(),this.days());return}dl.dataset.ok=1;dl.textContent='한 번 더 누르면 지워져요'}}};
+addEventListener('pagehide',()=>TL.flush());document.addEventListener('visibilitychange',()=>{if(document.hidden)TL.flush()});
+(function(){const r=$('rtools');if(!r)return;const b=document.createElement('button');b.id='tTL';b.setAttribute('aria-label','다닌 경로');b.textContent='🕒';b.style.fontSize='19px';b.onclick=()=>TL.open();r.appendChild(b)})();
 </script>
 </body>
 </html>
