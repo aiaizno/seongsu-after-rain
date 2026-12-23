@@ -942,7 +942,7 @@ const RN={on:false,path:null,cum:null,pass:null,lastRe:0,
 (function(){const _o=driveOff;driveOff=function(){try{if(RN.on)RN.stop()}catch(e){}return _o.apply(this,arguments)}})();
 $('pkNav').onclick=()=>{const b=PICK.b,bn=PICK.bName;if(!b)return;PICK.end();RN.start(b,bn)};
 
-function cullPins(){if(ST.view!=='block')return;VB=bbox();L_view.forEach(o=>{if(!o._pin)return;const v=inView(o._c);if(v&&!o._on){o.setMap(map);o._on=1}else if(!v&&o._on!==0){o.setMap(null);o._on=0}})}
+function cullPins(){const A=[];if(ST.view==='block')A.push(...L_view);if(PICK.on)A.push(...PICK.layer);if(!A.length)return;VB=bbox();A.forEach(o=>{if(!o._pin)return;const v=inView(o._c);if(v&&!o._on){o.setMap(map);o._on=1}else if(!v&&o._on!==0){o.setMap(null);o._on=0}})}
 
 $('pkKakao').onclick=()=>{const a=PICK.a,b=PICK.b;if(!b)return;const nm=(PICK.bName||'도착지').replace(/^[^ ]+ \d+번 /,'');
  const url='kakaomap://route?'+(a?`sp=${a[0]},${a[1]}&`:'')+`ep=${b[0]},${b[1]}&by=CAR`;const t0=Date.now();location.href=url;
