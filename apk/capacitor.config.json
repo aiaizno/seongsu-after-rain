@@ -1,10 +1,21 @@
 {
   "appId": "io.github.aiaizno.gangnamdrive",
-  "appName": "강남 블록 주행",
+  "appName": "강남 블록 네비",
   "webDir": "www",
   "server": {
-    "url": "https://aiaizno.github.io/seongsu-after-rain/gangnam/",
-    "allowNavigation": ["aiaizno.github.io", "*.kakao.com", "*.daumcdn.net", "router.project-osrm.org", "api.openstreetmap.org"]
+    "url": "https://aiaizno.github.io/seongsu-after-rain/gangnam/drive/",
+    "allowNavigation": [
+      "aiaizno.github.io",
+      "*.kakao.com",
+      "*.daumcdn.net",
+      "router.project-osrm.org",
+      "api.openstreetmap.org",
+      "cdn.jsdelivr.net",
+      "tiles.openfreemap.org",
+      "*.workers.dev"
+    ]
   },
-  "android": { "useLegacyBridge": true }
+  "android": {
+    "useLegacyBridge": true
+  }
 }
