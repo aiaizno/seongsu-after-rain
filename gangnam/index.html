@@ -972,7 +972,7 @@ $('pkKakao').onclick=()=>{const a=PICK.a,b=PICK.b;if(!b)return;const nm=(PICK.bN
 const RD={codes(){try{return JSON.parse(localStorage.getItem('g2_code')||'{}')}catch(e){return{}}},
  dirs(){try{return JSON.parse(localStorage.getItem('g2_rdir')||'{}')}catch(e){return{}}},
  ab(p){const C=this.codes();if(C[p.n])return C[p.n];let n=p.a.replace(/\(.*?\)|\[.*?\]/g,' ').trim();
-  n=n.replace(/^(논현동?|논현|강남|신사동?|압구정|청담동?|역삼동?|서초|삼성동?|대치동?|도산|신논현)\s+/,'');
+  n=n.replace(/^(신논현|논현\d?동?|강남|신사동?|압구정|청담동?|역삼\d?동?|서초\d?동?|삼성동?|대치동?|도산|영동)\s*(?=\S)/,'');
   const g=n.replace(/\s*(헤어샵|헤어살롱|헤어앤스파|헤어|살롱|미용실|네일샵|네일|렌탈샵|렌탈|의류|메이크업|본점|\d+호점|\d+층)\s*/g,' ').trim();if(g)n=g;
   const m=n.match(/^[0-9]+/);if(m)return m[0];const e=n.match(/^[A-Za-z]+/);if(e)return e[0][0].toUpperCase();return n.replace(/\s/g,'')[0]||'?'},
  parse(p){const m=(p.r||'').match(/^(.*?)\s+(\d+)(?:-(\d+))?$/);return m?{k:m[1],no:+m[2]+(m[3]?+m[3]/1000:0),lab:m[2]+(m[3]?'-'+m[3]:'')}:null},
