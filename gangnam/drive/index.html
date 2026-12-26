@@ -275,7 +275,7 @@ const NV={route:null,to:null,i:1,said:{},re:0};
 const NAVI_URL='https://gangnam-navi.aiai2ru.workers.dev';
 const KICO={0:'↑',1:'↰',2:'↱',3:'↶',5:'↖',6:'↗',11:'↰',12:'↱',13:'↖',14:'↗',100:'↑',101:'🏁'};
 async function kakaoRoute(c,to){const r=await fetch(`${NAVI_URL}/route?o=${c[1].toFixed(6)},${c[0].toFixed(6)}&d=${to.c[1].toFixed(6)},${to.c[0].toFixed(6)}`);if(!r.ok)throw 0;const j=await r.json();if(!j.coords||j.coords.length<2)throw 0;
- const steps=j.guides.map(g=>({loc:[g.lat,g.lng],t:g.type===101?'목적지 도착':(g.t||'직진')+(g.name&&g.type!==100?' '+g.name:''),ic:KICO[g.type]||(/좌회전|왼쪽/.test(g.t)?'↰':/우회전|오른쪽/.test(g.t)?'↱':/유턴/.test(g.t)?'↶':'↑'),d:g.d}));
+ const steps=j.guides.map(g=>({loc:[g.lat,g.lng],t:g.type===101?'목적지 도착':g.type===100?'출발':(g.name&&g.name!==g.t?g.name+'에서 ':'')+(g.t||'직진'),ic:KICO[g.type]||(/좌회전|왼쪽/.test(g.t)?'↰':/우회전|오른쪽/.test(g.t)?'↱':/유턴/.test(g.t)?'↶':'↑'),d:g.d}));
  return {coords:j.coords,steps,dist:j.dist,dur:j.dur,src:'kakao'}}
 async function routeTo(to,from){NV.to=to;const c=from||ME.c;if(!c){toast('위치를 먼저 찾을게요');return false}
  try{const R=await kakaoRoute(c,to);NV.route=R;NV.i=1;NV.said={};NV.re=Date.now();drawRoute(R.coords);return true}catch(e){}
