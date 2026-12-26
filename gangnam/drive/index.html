@@ -102,6 +102,11 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 .gt.sel{border-color:#fff}
 .gt.me:after{content:"📍";position:absolute;right:3px;top:1px;font-size:13px}
 .gt.v0{background:#15803d}.gt.v1{background:#4d7c0f}.gt.v2{background:#a16207}.gt.v3{background:#c2410c}.gt.v4{background:#b91c1c}.gt.vn{background:#1e293b}
+
+.gt.pa{border-color:#38bdf8}.gt.pa.org{border-color:#fde047}.gt.pb{border-color:#f472b6!important;background:#0f172a!important}.gt.pb span{color:#f472b6;font-size:15px}
+.gt .ar{position:absolute;right:4px;bottom:2px;font-size:13px;color:#e0f2fe;font-weight:900}
+#gSum{background:#111a2e;border-radius:12px;padding:10px 12px;margin:0 2px 8px;font-size:14px;line-height:1.55}
+#gSum b{font-size:17px}#gSum .big{font-size:24px;color:#fde047;font-weight:900}
 #gInfo{background:#111a2e;border-radius:12px;padding:10px 12px;margin:2px 2px 8px;font-size:14px;line-height:1.5;display:none}
 #gInfo.show{display:block}
 #gInfo b{font-size:16px}
@@ -222,7 +227,7 @@ body.simon #sim{display:flex}
 <div id="dest"><div class="hd"><input id="dQ" placeholder="가게 · 메모 · 주소 검색" autocomplete="off"><button id="dX">닫기</button></div>
  <div id="dAct"><button id="dGo" style="background:#22c55e;color:#062b14">🚗 여기로 안내</button><button id="dKa" style="background:#fee500;color:#111">카카오맵</button></div>
  <div id="dL"></div></div>
-<div id="tt"><div class="hd"><b id="ttH">⏱ 걸리는 시간</b><button id="ttR">새로고침</button><button id="ttX">닫기</button></div><div class="ttab"><button data-m="od" class="on">🚕 블록 → 블록</button><button data-m="tr">🧱 블록 통과</button></div><div id="ttO"></div><div id="ttSl"></div>
+<div id="tt"><div class="hd"><b id="ttH">⏱ 걸리는 시간</b><button id="ttR">새로고침</button><button id="ttX">닫기</button></div><div class="ttab"><button data-m="tr" class="on">🧱 블록 격자</button><button data-m="od">🚕 블록 → 블록</button></div><div id="ttO"></div><div id="ttSl"></div>
  <div id="ttS"></div><div id="ttW"><table id="ttT"></table></div></div>
 <div id="sv"><div id="svG"><i></i></div><div id="svH"></div><div id="svB"></div></div>
 <div id="tabs"><button data-m="drive"><span>🚗</span>운전</button><button data-m="study"><span>📚</span>외우기</button><button data-m="time"><span>⏱</span>시간표</button></div>
@@ -478,7 +483,7 @@ $('blk').onclick=()=>BT.open();$('sBt').onclick=()=>BT.open();$('ttX').onclick=(
 const OD={from:null,mode:'od',
  key(k){const w=BT.when(k);return k==='now'?'od_now_'+this.from:'od_'+this.from+'_'+k+'_'+(w?w.wd:'')},
  load(k){const v=LS(this.key(k));if(!v)return null;const age=Date.now()-v.at;if(k==='now'?age>10*60000:age>6*864e5)return null;return v.d},
- open(from){this.from=from||ST.blk||(ME.c&&blockAt(ME.c)?blockAt(ME.c).id:BLOCKS[0].id);this.mode='od';$('tt').classList.add('open');this.tabs();this.fetch(false)},
+ open(from,od){this.from=from||ST.blk||(ME.c&&blockAt(ME.c)?blockAt(ME.c).id:BLOCKS[0].id);this.mode=od?'od':'tr';$('tt').classList.add('open');this.tabs();if(this.mode==='od')this.fetch(false);else BT.fetchAll(false)},
  tabs(){document.querySelectorAll('.ttab button').forEach(b=>b.classList.toggle('on',b.dataset.m===this.mode));const o=$('ttO');
   if(this.mode!=='od'){o.style.display='none';return}o.style.display='flex';
   o.innerHTML='<span style="color:#94a3b8;font-size:13px;align-self:center;flex:none">출발</span>'+BLOCKS.map(b=>`<button data-b="${b.id}" class="${b.id===this.from?'on':''}" style="--bc:${b.c}">${b.id===ST.blk?'📍':''}${esc(b.short)}</button>`).join('');
@@ -501,7 +506,7 @@ document.querySelectorAll('.ttab button').forEach(b=>b.onclick=()=>{OD.mode=b.da
 BT.open=function(){OD.open()};
 $('ttR').onclick=()=>{if(OD.mode==='od')OD.fetch(true);else BT.fetchAll(true)};
 // 지도에서 블록을 누르면 그 블록에서 출발하는 시간표
-map.on('click','blk-fill',e=>{if(MODE!=='drive')return;if(map.queryRenderedFeatures(e.point,{layers:['pin-dot']}).length)return;const id=e.features[0].properties.id;OD.open(id)});
+map.on('click','blk-fill',e=>{if(MODE!=='drive')return;if(map.queryRenderedFeatures(e.point,{layers:['pin-dot']}).length)return;const id=e.features[0].properties.id;OD.open(id,true)});
 
 
 // ===================== 격자 시각화 (블록 배치 = 동서남북 이웃 기준) =====================
@@ -544,6 +549,34 @@ BT.render=function(res,msg){GV.trRes=res;if(OD.mode!=='tr')return;const k=GV.slo
   const gi=$('gInfo');gi.innerHTML=`<b>${esc(b.short)} 블록 통과</b><div class="sl">${per}</div>`;gi.classList.add('show')})};
 (function(){const _o=OD.open.bind(OD);OD.open=function(f){GV.sel=null;slotBtns();_o(f)}})();
 (function(){const _t=OD.tabs.bind(OD);OD.tabs=function(){_t();slotBtns()}})();
+
+// ===== 격자: 출발·도착 찍으면 격자 길로 합산 =====
+GV.a=null;GV.b=null;
+function gridPath(a,b){const o=GRID.o,at={};for(const id in o)at[o[id][0]+','+o[id][1]]=id;const s=o[a],t=o[b];
+ // 가로 먼저/세로 먼저 두 길 중 블록이 다 있는 쪽 (없으면 BFS)
+ const walk=(hf)=>{const P=[a];let x=s[0],y=s[1];const sx=Math.sign(t[0]-x),sy=Math.sign(t[1]-y);const st=[];if(hf){while(x!==t[0]){x+=sx;st.push([x,y])}while(y!==t[1]){y+=sy;st.push([x,y])}}else{while(y!==t[1]){y+=sy;st.push([x,y])}while(x!==t[0]){x+=sx;st.push([x,y])}}
+  for(const c of st){const id=at[c[0]+','+c[1]];if(!id)return null;P.push(id)}return P};
+ let P=walk(true)||walk(false);if(P)return P;
+ const Q=[[a]],seen={[a]:1};while(Q.length){const p=Q.shift(),c=o[p[p.length-1]];if(p[p.length-1]===b)return p;for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const id=at[(c[0]+d[0])+','+(c[1]+d[1])];if(id&&!seen[id]){seen[id]=1;Q.push(p.concat(id))}}}return [a,b]}
+(function(){const _r=BT.render;BT.render=function(res,msg){_r.call(BT,res,msg);if(OD.mode!=='tr')return;const k=GV.slot,sl=BT.slots.find(x=>x.k===k).l;
+ const val=id=>{const a=res[k]&&res[k][id];if(!a)return null;const ok=a.filter(x=>x!=null);return ok.length?ok.reduce((p,q)=>p+q,0)/ok.length/60:null};
+ const all=BLOCKS.map(b=>val(b.id)).filter(v=>v!=null);const avg=all.length?all.reduce((p,q)=>p+q,0)/all.length:null;
+ let sum=`<div id="gSum">`;
+ if(GV.a&&GV.b){const P=gridPath(GV.a,GV.b);const o=GRID.o;const dx=o[GV.b][0]-o[GV.a][0],dy=o[GV.b][1]-o[GV.a][1];
+  // 가운데→가운데: 출발·도착은 반 블록, 중간은 한 블록
+  let tot=0,miss=0;P.forEach((id,i)=>{const v=val(id);if(v==null){miss++;return}tot+=(i===0||i===P.length-1)?v/2:v});
+  const mv=[dx?`${dx>0?'동쪽 ▶':'서쪽 ◀'} ${Math.abs(dx)}블록`:'',dy?`${dy>0?'남쪽 ▼':'북쪽 ▲'} ${Math.abs(dy)}블록`:''].filter(Boolean).join(' · ');
+  sum+=`<b>${esc(BL[GV.a].short)} → ${esc(BL[GV.b].short)}</b> · ${sl}<br>${mv||'같은 블록'}<br>격자로 더하면 <span class="big">약 ${Math.max(1,Math.round(tot))}분</span>${miss?' (일부 블록 정보 없음)':''}<br><span id="gReal" style="color:#94a3b8">카카오 실제 길 예측 확인 중…</span><br><button class="sbtn" id="gClr" style="margin-top:6px">다시 찍기</button>`;
+  const rk=GV.a+'>'+GV.b+'@'+k;setTimeout(async()=>{let v;const first=GV.rk!==rk;if(!first)v=GV.rv;else{GV.rk=rk;GV.rv=null;const w=BT.when(k);v=null;try{v=await BT.one(BL[GV.a].center,BL[GV.b].center,w?w.t:null)}catch(e){}if(GV.rk!==rk)return;GV.rv=v}const el=$('gReal');if(el)el.innerHTML=v!=null?`카카오 실제 길 예측: <b style="color:#fff">${Math.max(1,Math.round(v/60))}분</b>`:'카카오 예측을 못 받았어요';
+   if(first&&v!=null)say(`${BL[GV.a].short}에서 ${BL[GV.b].short}까지 ${mv.replace(/[▶◀▼▲]/g,'')}. 격자로 약 ${Math.max(1,Math.round(tot))}분, 카카오 예측 ${Math.max(1,Math.round(v/60))}분`,true)},10);
+  $('gwrap').querySelectorAll('.gt').forEach(t=>{const i=P.indexOf(t.dataset.b);if(i<0)return;t.classList.add('pa');if(t.dataset.b===GV.a)t.classList.add('org');if(t.dataset.b===GV.b)t.classList.add('pb');
+   if(i<P.length-1){const c=GRID.o[P[i]],n=GRID.o[P[i+1]];t.insertAdjacentHTML('beforeend',`<span class="ar">${n[0]>c[0]?'▶':n[0]<c[0]?'◀':n[1]>c[1]?'▼':'▲'}</span>`)}})}
+ else sum+=`${avg!=null?`${sl} 블록 하나 지나는 데 평균 <span class="big">${Math.round(avg*10)/10}분</span><br>`:''}<span style="color:#94a3b8">출발 블록을 누르고, 도착 블록을 누르면 격자로 몇 블록인지와 총 시간을 더해서 보여줘요.</span>${GV.a?`<br>출발: <b style="color:#fde047">${esc(BL[GV.a].short)}</b> → 도착 블록을 누르세요`:''}`;
+ sum+='</div>';$('gwrap').insertAdjacentHTML('afterbegin',sum);
+ const gi=$('gInfo');if(gi)gi.remove();
+ if(GV.a)$('gwrap').querySelectorAll(`.gt[data-b="${GV.a}"]`).forEach(t=>t.classList.add('org'));
+ const c=$('gClr');if(c)c.onclick=()=>{GV.a=GV.b=null;BT.render(res,'')};
+ $('gwrap').querySelectorAll('.gt').forEach(t=>t.onclick=()=>{const id=t.dataset.b;if(!GV.a||GV.b){GV.a=id;GV.b=null}else if(id===GV.a){GV.a=null}else GV.b=id;BT.render(res,msg)})}})();
 // ===================== 외우기 모드 =====================
 let known=new Set(LS('known')||[]);const saveKnown=()=>LS('known',[...known]);
 const prog=id=>{const L=byBlock[id]||[];return L.length?L.filter(p=>known.has(p.n)).length/L.length:0};
