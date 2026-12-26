@@ -1009,6 +1009,9 @@ const PG={i(){return BLOCKS.findIndex(b=>b.id===ST.blk)},
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pgP,#pgN');if(t){e.stopPropagation();PG.go(t.id==='pgN'?1:-1)}},true);
 (function(){let x0=null,y0=0;const sh=$('sheet');sh.addEventListener('touchstart',e=>{if(ST.view!=='block'||e.target.closest('.catb,.tlDays,input,textarea')){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
  sh.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dy)<45)PG.go(dx<0?1:-1)},{passive:true})})();
+
+// 주행 버튼 → 새 네비 화면
+try{$('goBtn').onclick=()=>{location.href=(window.DESK?'../drive/':'drive/')};}catch(e){}
 </script>
 </body>
 </html>
