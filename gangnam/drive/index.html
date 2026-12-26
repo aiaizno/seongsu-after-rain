@@ -272,10 +272,16 @@ const ICO={left:'↰','sharp left':'↰','slight left':'↖',right:'↱','sharp 
 function stepText(s){const m=s.maneuver,nm=s.name?' '+s.name:'';if(m.type==='depart')return '출발'+nm;if(m.type==='arrive')return '목적지 도착';if(/roundabout|rotary/.test(m.type))return '회전교차로'+nm;const mv=MOD[m.modifier]||'진행';
  if(m.type==='continue'||m.type==='new name')return (m.modifier==='straight'?'직진':mv)+nm;if(m.type==='end of road')return `길 끝에서 ${mv}${nm}`;if(m.type==='fork')return `갈림길에서 ${mv}${nm}`;return mv+nm}
 const NV={route:null,to:null,i:1,said:{},re:0};
+const NAVI_URL='https://gangnam-navi.aiai2ru.workers.dev';
+const KICO={0:'↑',1:'↰',2:'↱',3:'↶',5:'↖',6:'↗',11:'↰',12:'↱',13:'↖',14:'↗',100:'↑',101:'🏁'};
+async function kakaoRoute(c,to){const r=await fetch(`${NAVI_URL}/route?o=${c[1].toFixed(6)},${c[0].toFixed(6)}&d=${to.c[1].toFixed(6)},${to.c[0].toFixed(6)}`);if(!r.ok)throw 0;const j=await r.json();if(!j.coords||j.coords.length<2)throw 0;
+ const steps=j.guides.map(g=>({loc:[g.lat,g.lng],t:g.type===101?'목적지 도착':(g.t||'직진')+(g.name&&g.type!==100?' '+g.name:''),ic:KICO[g.type]||(/좌회전|왼쪽/.test(g.t)?'↰':/우회전|오른쪽/.test(g.t)?'↱':/유턴/.test(g.t)?'↶':'↑'),d:g.d}));
+ return {coords:j.coords,steps,dist:j.dist,dur:j.dur,src:'kakao'}}
 async function routeTo(to,from){NV.to=to;const c=from||ME.c;if(!c){toast('위치를 먼저 찾을게요');return false}
+ try{const R=await kakaoRoute(c,to);NV.route=R;NV.i=1;NV.said={};NV.re=Date.now();drawRoute(R.coords);return true}catch(e){}
  try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${c[1]},${c[0]};${to.c[1]},${to.c[0]}?overview=full&geometries=geojson&steps=true`);const j=await r.json();if(j.code!=='Ok')throw 0;const R=j.routes[0];
   const coords=R.geometry.coordinates.map(x=>[x[1],x[0]]);const steps=R.legs[0].steps.map(s=>({loc:[s.maneuver.location[1],s.maneuver.location[0]],t:stepText(s),ic:s.maneuver.type==='arrive'?'🏁':(ICO[s.maneuver.modifier]||'↑'),d:s.distance}));
-  NV.route={coords,steps,dist:R.distance,dur:R.duration};NV.i=1;NV.said={};NV.re=Date.now();drawRoute(coords);return true}catch(e){toast('경로를 못 받았어요');return false}}
+  NV.route={coords,steps,dist:R.distance,dur:R.duration,src:'osrm'};NV.i=1;NV.said={};NV.re=Date.now();drawRoute(coords);return true}catch(e){toast('경로를 못 받았어요');return false}}
 function drawRoute(coords){if(!READY)return;map.getSource('route').setData({type:'FeatureCollection',features:coords?[{type:'Feature',geometry:{type:'LineString',coordinates:coords.map(c=>[c[1],c[0]])},properties:{}}]:[]})}
 function clearRoute(){NV.route=null;NV.to=null;drawRoute(null);setRoadCard()}
 function navTick(){const R=NV.route;if(!R||!ME.c)return;const c=ME.c;
