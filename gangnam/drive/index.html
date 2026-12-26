@@ -88,6 +88,9 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 #ttT td.nm i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 #ttT tr.me td.nm{outline:2px solid #fde047}
 #ttT td.c0{background:#14532d}#ttT td.c1{background:#3f6212}#ttT td.c2{background:#854d0e}#ttT td.c3{background:#9a3412}#ttT td.c4{background:#7f1d1d}
+.ttab{display:flex;gap:6px;padding:0 12px 8px}.ttab button{flex:1;height:42px;border-radius:10px;background:#1e293b;font-weight:800;font-size:14px}.ttab button.on{background:var(--acc)}
+#ttO{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}#ttO button{flex:none;height:36px;padding:0 12px;border-radius:999px;background:#1e293b;font-weight:800;font-size:13px;border:2px solid transparent}#ttO button.on{border-color:var(--bc,#fde047);background:#0f172a}
+#ttT td.od{font-weight:800;text-align:left;padding-left:8px;background:#111a2e;white-space:nowrap}
 #ttT td.na{background:#1e293b;color:#475569}
 #blk{cursor:pointer}
 #blk:after{content:"⏱";margin-left:2px;font-size:13px}
@@ -142,13 +145,13 @@ body.simon #sim{display:flex}
  <p>실제 네비처럼 진행 방향이 위로 오고,<br>블록에 들어가면 화면이 바뀌면서 알려줘요.<br>앞에 나올 가게를 왼쪽·오른쪽으로 읽어줘요.</p>
  <button id="sGo">주행 시작</button>
  <button id="sSim" class="sub">🎮 가상 주행 (목적지 골라서 미리 달려보기)</button>
- <button id="sBt" class="sub">⏱ 블록별 통과 시간 보기</button>
+ <button id="sBt" class="sub">⏱ 블록 간 걸리는 시간 (시간대별)</button>
  <a href="../">← 블록 외우기 화면으로</a>
 </div>
 <div id="dest"><div class="hd"><input id="dQ" placeholder="가게 · 메모 · 주소 검색" autocomplete="off"><button id="dX">닫기</button></div>
  <div id="dAct"><button id="dGo" style="background:#22c55e;color:#062b14">🚗 여기로 안내</button><button id="dKa" style="background:#fee500;color:#111">카카오맵</button></div>
  <div id="dL"></div></div>
-<div id="tt"><div class="hd"><b>⏱ 블록 통과 시간</b><button id="ttR">새로고침</button><button id="ttX">닫기</button></div>
+<div id="tt"><div class="hd"><b id="ttH">⏱ 걸리는 시간</b><button id="ttR">새로고침</button><button id="ttX">닫기</button></div><div class="ttab"><button data-m="od" class="on">🚕 블록 → 블록</button><button data-m="tr">🧱 블록 통과</button></div><div id="ttO"></div>
  <div id="ttS"></div><div id="ttW"><table id="ttT"></table></div></div>
 <div id="toast"></div>
 <script>
@@ -374,7 +377,7 @@ $('bEnd').onclick=()=>{SIM.stop();stopGPS();clearRoute();ST.on=false;try{wakeLoc
 $('bStudy').onclick=()=>{location.href='../'+(ST.blk?'#'+ST.blk:'')};
 
 // ===== 블록 통과 시간 (카카오 교통 예측) =====
-const BT={slots:[{k:'now',l:'지금'},{k:'0730',l:'출근 7:30'},{k:'1200',l:'점심 12시'},{k:'1500',l:'오후 3시'},{k:'1800',l:'퇴근 6시'},{k:'2100',l:'밤 9시'},{k:'0100',l:'새벽 1시'}],
+const BT={slots:[{k:'now',l:'지금'},{k:'0400',l:'새벽 4시'},{k:'0900',l:'오전 9시'},{k:'1500',l:'오후 3시'},{k:'1900',l:'저녁 7시'}],
  axes(b){const P=b.p,mid=(a,c)=>[(a[0]+c[0])/2,(a[1]+c[1])/2];
   if(P.length===4)return [[mid(P[0],P[1]),mid(P[2],P[3])],[mid(P[1],P[2]),mid(P[3],P[0])]];
   const la=P.map(c=>c[0]),lo=P.map(c=>c[1]),c=b.center;return [[[c[0],Math.min(...lo)+0.0003],[c[0],Math.max(...lo)-0.0003]],[[Math.min(...la)+0.0003,c[1]],[Math.max(...la)-0.0003,c[1]]]]},
@@ -388,7 +391,7 @@ const BT={slots:[{k:'now',l:'지금'},{k:'0730',l:'출근 7:30'},{k:'1200',l:'�
   const W=async()=>{while(jobs.length){const j=jobs.shift();let v=null;try{v=await this.one(j.ax[0],j.ax[1],j.t)}catch(e){}(res[j.s][j.b]=res[j.s][j.b]||[])[j.i]=v;done++;if(done%12===0||done===tot)this.render(res,done<tot?`카카오에서 받아오는 중… ${done}/${tot}`:'')}};
   await Promise.all([W(),W(),W(),W()]);
   this.slots.forEach(s=>{const v=res[s.k];if(v&&Object.keys(v).length)LS(this.key(s.k),{at:Date.now(),d:v})});this.render(res,'')},
- render(res,msg){const cur=new Date().getHours();const slotNow=cur>=6&&cur<10?'0730':cur<14?'1200':cur<17?'1500':cur<20?'1800':cur<23?'2100':'0100';
+ render(res,msg){const cur=new Date().getHours();
   let h=`<tr><th style="text-align:left">블록</th>${this.slots.map(s=>`<th class="${s.k==='now'?'now':''}">${s.l.replace(' ','<br>')}</th>`).join('')}</tr>`;
   BLOCKS.forEach(b=>{const vals=this.slots.map(s=>{const a=res[s.k]&&res[s.k][b.id];if(!a)return null;const ok=a.filter(x=>x!=null);return ok.length?ok.reduce((p,q)=>p+q,0)/ok.length:null});const mn=Math.min(...vals.filter(x=>x!=null));
    h+=`<tr class="${b.id===ST.blk?'me':''}"><td class="nm"><i style="background:${b.c}"></i>${esc(b.short)}</td>`+vals.map((v,i)=>{if(v==null)return '<td class="na">·</td>';const r=v/mn,cls=r<1.15?0:r<1.35?1:r<1.6?2:r<2?3:4;const a=res[this.slots[i].k][b.id];return `<td class="c${cls}" data-b="${b.id}" data-s="${i}" title="">${Math.max(1,Math.round(v/60))}분</td>`}).join('')+'</tr>'});
@@ -397,6 +400,35 @@ const BT={slots:[{k:'now',l:'지금'},{k:'0730',l:'출근 7:30'},{k:'1200',l:'�
   $('ttT').querySelectorAll('td[data-b]').forEach(td=>td.onclick=()=>{const s=this.slots[+td.dataset.s],a=res[s.k][td.dataset.b]||[];toast(`${BL[td.dataset.b].short} · ${s.l}\n가로 ${a[0]!=null?Math.round(a[0]/60)+'분':'-'} · 세로 ${a[1]!=null?Math.round(a[1]/60)+'분':'-'}`,3500)})},
  open(){$('tt').classList.add('open');this.fetchAll(false)}};
 $('blk').onclick=()=>BT.open();$('sBt').onclick=()=>BT.open();$('ttX').onclick=()=>$('tt').classList.remove('open');$('ttR').onclick=()=>BT.fetchAll(true);
+
+// ===== 블록 → 블록 (손님이 "얼마나 걸려요?" 물을 때) =====
+const OD={from:null,mode:'od',
+ key(k){const w=BT.when(k);return k==='now'?'od_now_'+this.from:'od_'+this.from+'_'+k+'_'+(w?w.wd:'')},
+ load(k){const v=LS(this.key(k));if(!v)return null;const age=Date.now()-v.at;if(k==='now'?age>10*60000:age>6*864e5)return null;return v.d},
+ open(from){this.from=from||ST.blk||(ME.c&&blockAt(ME.c)?blockAt(ME.c).id:BLOCKS[0].id);this.mode='od';$('tt').classList.add('open');this.tabs();this.fetch(false)},
+ tabs(){document.querySelectorAll('.ttab button').forEach(b=>b.classList.toggle('on',b.dataset.m===this.mode));const o=$('ttO');
+  if(this.mode!=='od'){o.style.display='none';return}o.style.display='flex';
+  o.innerHTML='<span style="color:#94a3b8;font-size:13px;align-self:center;flex:none">출발</span>'+BLOCKS.map(b=>`<button data-b="${b.id}" class="${b.id===this.from?'on':''}" style="--bc:${b.c}">${b.id===ST.blk?'📍':''}${esc(b.short)}</button>`).join('');
+  o.querySelectorAll('button').forEach(x=>x.onclick=()=>{this.from=x.dataset.b;this.tabs();this.fetch(false)});const on=o.querySelector('.on');on&&on.scrollIntoView({inline:'center',block:'nearest'})},
+ async fetch(force){const fb=BL[this.from];const res={},jobs=[];BT.slots.forEach(s=>{const c=force?null:this.load(s.k);if(c){res[s.k]=c;return}res[s.k]={};const w=BT.when(s.k);BLOCKS.forEach(b=>{if(b.id!==fb.id)jobs.push({s:s.k,b:b.id,t:w?w.t:null})})});
+  const tot=jobs.length;let done=0;const me=this.from;this.render(res,tot?`카카오에서 받아오는 중… 0/${tot}`:'');
+  const W=async()=>{while(jobs.length){if(this.from!==me)return;const j=jobs.shift();let v=null;try{v=await BT.one(fb.center,BL[j.b].center,j.t)}catch(e){}res[j.s][j.b]=v;done++;if(done%8===0||done===tot)this.render(res,done<tot?`카카오에서 받아오는 중… ${done}/${tot}`:'')}};
+  await Promise.all([W(),W(),W(),W()]);if(this.from!==me)return;
+  BT.slots.forEach(s=>{const v=res[s.k];if(v&&Object.keys(v).length)LS(this.key(s.k),{at:Date.now(),d:v})});this.render(res,'')},
+ render(res,msg){if(this.mode!=='od')return;const fb=BL[this.from];const L=BLOCKS.filter(b=>b.id!==fb.id).sort((a,b)=>dist(fb.center,a.center)-dist(fb.center,b.center));
+  let h=`<tr><th style="text-align:left">${esc(fb.short)} →</th>${BT.slots.map(s=>`<th class="${s.k==='now'?'now':''}">${s.l.replace(' ','<br>')}</th>`).join('')}</tr>`;
+  L.forEach(b=>{const vals=BT.slots.map(s=>res[s.k]?res[s.k][b.id]:null);const ok=vals.filter(x=>x!=null);const mn=ok.length?Math.min(...ok):1;
+   h+=`<tr><td class="od"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${b.c};margin-right:6px"></i>${esc(b.short)}</td>`+vals.map(v=>{if(v==null)return '<td class="na">·</td>';const r=v/mn,cls=r<1.15?0:r<1.35?1:r<1.6?2:r<2?3:4;return `<td class="c${cls}">${Math.max(1,Math.round(v/60))}분</td>`}).join('')+'</tr>'});
+  $('ttT').innerHTML=h;
+  $('ttS').innerHTML=(BT.old?'<b style="color:#f87171">Cloudflare Worker 코드를 새 버전으로 바꿔야 시간대별 예측이 나와요.</b><br>':'')+(msg?`<b style="color:#fde047">${msg}</b><br>`:'')+`<b>${esc(fb.short)}</b> 블록 가운데에서 각 블록 가운데까지 차로 걸리는 시간이에요 (카카오 교통 예측, 가까운 블록부터). 위에서 출발 블록을 바꿀 수 있어요. 색은 그 구간에서 가장 빠른 시간대 대비예요.`;
+  const row=$('ttT').querySelectorAll('tr');row.forEach((tr,i)=>{if(!i)return;tr.onclick=()=>{const b=L[i-1];const v=res.now&&res.now[b.id];if(v!=null)say(`${fb.short}에서 ${b.short}까지 지금 약 ${Math.max(1,Math.round(v/60))}분`,true)}})}};
+document.querySelectorAll('.ttab button').forEach(b=>b.onclick=()=>{OD.mode=b.dataset.m;OD.tabs();if(OD.mode==='od')OD.fetch(false);else BT.fetchAll(false)});
+// 표시 함수 교체: 블록 통과 탭일 때만 BT가 그리게
+(function(){const _r=BT.render.bind(BT);BT.render=function(res,msg){if(OD.mode!=='tr')return;_r(res,msg)}})();
+BT.open=function(){OD.open()};
+$('ttR').onclick=()=>{if(OD.mode==='od')OD.fetch(true);else BT.fetchAll(true)};
+// 지도에서 블록을 누르면 그 블록에서 출발하는 시간표
+map.on('click','blk-fill',e=>{if(map.queryRenderedFeatures(e.point,{layers:['pin-dot']}).length)return;const id=e.features[0].properties.id;OD.open(id)});
 setRoadCard();
 </script>
 </body>
