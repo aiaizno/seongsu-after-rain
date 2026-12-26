@@ -291,7 +291,7 @@ map.on('load',()=>{
   const OW=(id,v,rot)=>map.addLayer({id,type:'symbol',source:'openmaptiles','source-layer':'transportation',minzoom:15,filter:['all',['==',['get','oneway'],v],['in',['get','class'],['literal',['minor','service','tertiary']]]],layout:{'symbol-placement':'line','symbol-spacing':80,'icon-image':'ow-arrow','icon-size':['interpolate',['linear'],['zoom'],15,0.45,18,0.8],'icon-rotate':rot,'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true}});
   OW('oneway',1,0);OW('oneway-r',-1,180)}catch(e){}
  map.on('click','pin-dot',e=>{if(MODE!=='drive')return;const f=e.features[0];const p=PIN.find(x=>x.n===f.properties.n);if(p){toast(`${p.a}${memo(p)?' · '+memo(p):''}`);say(p.a,true)}});
- READY=true;if(ST.blk)setBlkHL(ST.blk);
+ READY=true;if(ST.blk)setBlkHL(ST.blk);try{if(MODE==='study'){if(SV.blk){setBlkHL(SV.blk);SV.fit(SV.blk)}else SV.home()}}catch(e){}
  if(NV.route)drawRoute(NV.route.coords);
 });
 function setBlkHL(id){if(!READY)return;map.setPaintProperty('blk-fill','fill-opacity',['case',['==',['get','id'],id||''],0.13,0.04])}
