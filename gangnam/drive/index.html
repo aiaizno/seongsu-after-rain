@@ -210,7 +210,7 @@ map.on('load',()=>{
  // 일방통행 화살표 (OSM oneway) — 그림으로 그려서 글꼴 걱정 없이
  try{const cv=document.createElement('canvas');cv.width=cv.height=32;const g=cv.getContext('2d');g.fillStyle='#dc2626';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(4,10);g.lineTo(18,10);g.lineTo(18,4);g.lineTo(29,16);g.lineTo(18,28);g.lineTo(18,22);g.lineTo(4,22);g.closePath();g.stroke();g.fill();
   map.addImage('ow-arrow',g.getImageData(0,0,32,32));
-  const OW=(id,v,rot)=>map.addLayer({id,type:'symbol',source:'openmaptiles','source-layer':'transportation',minzoom:15,filter:['==',['get','oneway'],v],layout:{'symbol-placement':'line','symbol-spacing':80,'icon-image':'ow-arrow','icon-size':['interpolate',['linear'],['zoom'],15,0.45,18,0.8],'icon-rotate':rot,'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true}});
+  const OW=(id,v,rot)=>map.addLayer({id,type:'symbol',source:'openmaptiles','source-layer':'transportation',minzoom:15,filter:['all',['==',['get','oneway'],v],['in',['get','class'],['literal',['minor','service','tertiary']]]],layout:{'symbol-placement':'line','symbol-spacing':80,'icon-image':'ow-arrow','icon-size':['interpolate',['linear'],['zoom'],15,0.45,18,0.8],'icon-rotate':rot,'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true}});
   OW('oneway',1,0);OW('oneway-r',-1,180)}catch(e){}
  map.on('click','pin-dot',e=>{const f=e.features[0];const p=PIN.find(x=>x.n===f.properties.n);if(p){toast(`${p.a}${memo(p)?' · '+memo(p):''}`);say(p.a,true)}});
  READY=true;if(ST.blk)setBlkHL(ST.blk);
