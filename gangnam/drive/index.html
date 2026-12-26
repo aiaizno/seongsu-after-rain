@@ -105,6 +105,8 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 
 .gt.pa{border-color:#38bdf8}.gt.pa.org{border-color:#fde047}.gt.pb{border-color:#f472b6!important;background:#0f172a!important}.gt.pb span{color:#f472b6;font-size:15px}
 .gt .ar{position:absolute;right:4px;bottom:2px;font-size:13px;color:#e0f2fe;font-weight:900}
+#ttSrc{display:flex;gap:4px;padding:0 12px 8px}#ttSrc button{flex:1;height:34px;border-radius:9px;background:#1e293b;font-weight:800;font-size:13px}#ttSrc button.on{background:#3b82f6}
+.gt span em{display:block;font-style:normal;font-size:10.5px;font-weight:800;opacity:.85}
 #gSum{background:#111a2e;border-radius:12px;padding:10px 12px;margin:0 2px 8px;font-size:14px;line-height:1.55}
 #gSum b{font-size:17px}#gSum .big{font-size:24px;color:#fde047;font-weight:900}
 #gInfo{background:#111a2e;border-radius:12px;padding:10px 12px;margin:2px 2px 8px;font-size:14px;line-height:1.5;display:none}
@@ -227,7 +229,7 @@ body.simon #sim{display:flex}
 <div id="dest"><div class="hd"><input id="dQ" placeholder="가게 · 메모 · 주소 검색" autocomplete="off"><button id="dX">닫기</button></div>
  <div id="dAct"><button id="dGo" style="background:#22c55e;color:#062b14">🚗 여기로 안내</button><button id="dKa" style="background:#fee500;color:#111">카카오맵</button></div>
  <div id="dL"></div></div>
-<div id="tt"><div class="hd"><b id="ttH">⏱ 걸리는 시간</b><button id="ttR">새로고침</button><button id="ttX">닫기</button></div><div class="ttab"><button data-m="tr" class="on">🧱 블록 격자</button><button data-m="od">🚕 블록 → 블록</button></div><div id="ttO"></div><div id="ttSl"></div>
+<div id="tt"><div class="hd"><b id="ttH">⏱ 걸리는 시간</b><button id="ttR">새로고침</button><button id="ttX">닫기</button></div><div class="ttab"><button data-m="tr" class="on">🧱 블록 격자</button><button data-m="od">🚕 블록 → 블록</button></div><div id="ttO"></div><div id="ttSrc"><button data-s="kakao" class="on">카카오 예측</button><button data-s="mine">내 실제 주행 기록</button></div><div id="ttSl"></div>
  <div id="ttS"></div><div id="ttW"><table id="ttT"></table></div></div>
 <div id="sv"><div id="svG"><i></i></div><div id="svH"></div><div id="svB"></div></div>
 <div id="tabs"><button data-m="drive"><span>🚗</span>운전</button><button data-m="study"><span>📚</span>외우기</button><button data-m="time"><span>⏱</span>시간표</button></div>
@@ -517,7 +519,7 @@ const GRID=(function(){const D={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]};const pos={},
  return {o,W:Math.max(...xs)-x0+1,H:Math.max(...ys)-y0+1}})();
 const GV={slot:'now',sel:null,odRes:null,trRes:null};
 function slotBtns(){const curH=new Date().getHours();$('ttSl').innerHTML=BT.slots.map(s=>`<button data-k="${s.k}" class="${GV.slot===s.k?'on':''}">${s.l.replace(' ','<br>')}</button>`).join('');
- $('ttSl').querySelectorAll('button').forEach(b=>b.onclick=()=>{GV.slot=b.dataset.k;slotBtns();if(OD.mode==='od')OD.render(GV.odRes||{},'');else BT.render(GV.trRes||{},'')})}
+ $('ttSl').querySelectorAll('button').forEach(b=>b.onclick=()=>{GV.slot=b.dataset.k;slotBtns();if(OD.mode==='od')OD.render(GV.odRes||{},'');else if(GV.src==='mine')BT.fetchAll(false);else BT.render(GV.trRes||{},'')})}
 function gridHTML(valOf,cls,label){let h=`<div id="gInfo"></div><div id="gd" style="grid-template-columns:repeat(${GRID.W},1fr)">`;
  const cells={};for(const id in GRID.o)cells[GRID.o[id][1]*GRID.W+GRID.o[id][0]]=id;
  for(let i=0;i<GRID.W*GRID.H;i++){const id=cells[i];if(!id){h+='<div></div>';continue}const b=BL[id],v=valOf(id);const c=cls(id,v);
@@ -577,6 +579,24 @@ function gridPath(a,b){const o=GRID.o,at={};for(const id in o)at[o[id][0]+','+o[
  if(GV.a)$('gwrap').querySelectorAll(`.gt[data-b="${GV.a}"]`).forEach(t=>t.classList.add('org'));
  const c=$('gClr');if(c)c.onclick=()=>{GV.a=GV.b=null;BT.render(res,'')};
  $('gwrap').querySelectorAll('.gt').forEach(t=>t.onclick=()=>{const id=t.dataset.b;if(!GV.a||GV.b){GV.a=id;GV.b=null}else if(id===GV.a){GV.a=null}else GV.b=id;BT.render(res,msg)})}})();
+
+// ===== 내 실제 주행 기록으로 블록 통과 시간 =====
+GV.src='kakao';
+function myTraverse(){const out={'0400':{},'0900':{},'1500':{},'1900':{}};const bucket=h=>h<6?'0400':h<12?'0900':h<18?'1500':'1900';const raw={};
+ const keys=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^g2_trk_\d{4}-\d\d-\d\d$/.test(k))keys.push(k)}}catch(e){}
+ keys.forEach(k=>{let a;try{a=JSON.parse(localStorage.getItem(k))||[]}catch(e){a=[]}let cur=null;const flush=()=>{if(!cur)return;const dur=cur.t1-cur.t0;if(cur.id&&cur.d>=120&&dur>=20&&dur<=1800&&!cur.stop){const bk=bucket(new Date(cur.t0*1000).getHours());((raw[bk]=raw[bk]||{})[cur.id]=raw[bk][cur.id]||[]).push(dur)}cur=null};
+  for(let i=0;i<a.length;i++){const p=a[i],c=[p[0],p[1]];const b=blockAt(c);const id=b?b.id:null;const prev=a[i-1];
+   if(cur&&cur.id===id&&prev&&p[2]-prev[2]<300){cur.d+=dist([prev[0],prev[1]],c);if(p[2]-prev[2]>180)cur.stop=true;cur.t1=p[2]}else{flush();cur={id,t0:p[2],t1:p[2],d:0,stop:false}}}flush()});
+ for(const bk in raw)for(const id in raw[bk]){const v=raw[bk][id].sort((x,y)=>x-y);out[bk][id]={med:v[Math.floor(v.length/2)],n:v.length}}return out}
+(function(){const _f=BT.fetchAll.bind(BT);BT.fetchAll=function(force){if(GV.src!=='mine')return _f(force);
+ const M=myTraverse();const h=new Date().getHours();const nowB=h<6?'0400':h<12?'0900':h<18?'1500':'1900';const res={};
+ BT.slots.forEach(s=>{const src=M[s.k==='now'?nowB:s.k]||{};res[s.k]={};for(const id in src)res[s.k][id]=[src[id].med,src[id].med]});
+ GV.myN={};BT.slots.forEach(s=>{const src=M[s.k==='now'?nowB:s.k]||{};GV.myN[s.k]={};for(const id in src)GV.myN[s.k][id]=src[id].n});
+ BT.render(res,'');const n=Object.values(M).reduce((p,o)=>p+Object.values(o).reduce((q,x)=>q+x.n,0),0);
+ $('ttS').innerHTML=`<b>내가 실제로 블록을 지나간 시간</b>(중간값)이에요. 지금까지 기록 ${n}번. 운전 탭에서 주행할 때마다 쌓이고, 정차(3분 이상 멈춤)한 구간은 빼요. "지금"은 지금 시간대(새벽 0~6시·오전 6~12시·오후 12~18시·저녁 18~24시) 기록이에요. 칸 아래 작은 숫자는 기록 횟수예요.`;
+ $('gwrap').querySelectorAll('.gt').forEach(t=>{const c=GV.myN[GV.slot]&&GV.myN[GV.slot][t.dataset.b];const sp=t.querySelector('span');if(c&&sp&&!t.classList.contains('org')&&!t.classList.contains('pb'))sp.insertAdjacentHTML('beforeend',`<em>${c}번</em>`)})}})();
+document.querySelectorAll('#ttSrc button').forEach(b=>b.onclick=()=>{GV.src=b.dataset.s;document.querySelectorAll('#ttSrc button').forEach(x=>x.classList.toggle('on',x===b));GV.rk=null;BT.fetchAll(false)});
+(function(){const _t=OD.tabs;OD.tabs=function(){_t.call(OD);$('ttSrc').style.display=OD.mode==='tr'?'flex':'none'}})();
 // ===================== 외우기 모드 =====================
 let known=new Set(LS('known')||[]);const saveKnown=()=>LS('known',[...known]);
 const prog=id=>{const L=byBlock[id]||[];return L.length?L.filter(p=>known.has(p.n)).length/L.length:0};
